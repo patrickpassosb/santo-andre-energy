@@ -1,0 +1,20 @@
+[project]
+name = "santo-andre-energy"
+version = "0.1.0"
+description = "Reproducible pre-event power outage early warning for Santo André, SP (Enel SP) using public ANEEL and Open-Meteo data — Tokens4Humanity Discussion #1"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+dependencies = [
+    "duckdb>=1.1.0",
+    "numpy>=2.0.0",
+    "pandas>=2.2.0",
+    "pyarrow>=17.0.0",
+    "scikit-learn>=1.5.0",
+    "scipy>=1.14.0",
+    "pytest>=8.3.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

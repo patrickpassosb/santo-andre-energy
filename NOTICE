@@ -1,0 +1,11 @@
+Santo André Power Outage Early Warning (santo-andre-energy)
+Copyright 2026 Patrick Passos & Contributors
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Third-party public data attributions (code license does not grant redistribution rights beyond each upstream dataset's own license):
+- ANEEL (Agência Nacional de Energia Elétrica) — Dados Abertos: Interrupções de Energia Elétrica nas Redes de Distribuição, IndQual Município, and Evento Situação de Emergência (https://dadosabertos.aneel.gov.br).
+- Open-Meteo — Previous Model Runs API (NOAA GFS / DWD ICON archived pre-event forecasts) and Historical Weather API (ECMWF ERA5 reanalysis) (https://open-meteo.com, CC BY 4.0).
+- Enel Distribuição São Paulo — Public live outage status page (Mapa de Falta de Luz, referenced via Tokens4Humanity/geowatch adapter pattern).

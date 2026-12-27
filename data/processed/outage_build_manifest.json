@@ -1,0 +1,135 @@
+{
+  "built_at_utc": "2026-12-27T21:10:37.910288+00:00",
+  "santo_andre_ibge": "3547809",
+  "enel_sp_cnpj": "61695227000193",
+  "excluded_mega_clusters": [
+    "3549"
+  ],
+  "core5_clusters": {
+    "12973": "SANTO ANDRÉ",
+    "12874": "CAPUAVA",
+    "12987": "UTINGA",
+    "13000": "VITÓRIA",
+    "12866": "CAMPESTRE"
+  },
+  "exclusive_clusters": [
+    12973
+  ],
+  "all10_clusters": {
+    "12973": "SANTO ANDRÉ",
+    "12874": "CAPUAVA",
+    "12987": "UTINGA",
+    "13000": "VITÓRIA",
+    "12866": "CAMPESTRE",
+    "12936": "MENINOS",
+    "12976": "SILVESTRE",
+    "16606": "SERTÃOZINHO",
+    "12947": "NAÇÕES",
+    "12968": "RIO GRANDE"
+  },
+  "calendar_start": "2018-01-01",
+  "calendar_end": "2026-10-31",
+  "total_calendar_days": 3226,
+  "year_audits": [
+    {
+      "year": 2018,
+      "schema": "aneel_v1_2018_2025",
+      "raw_unplanned_rows": 17094,
+      "dedup_rows": 17092,
+      "dedup_ratio": 1.0,
+      "negative_duration_rows_clamped": 0,
+      "expurgo_extreme_rows_retained": 1147,
+      "min_date": "2018-01-01",
+      "max_date": "2018-12-31"
+    },
+    {
+      "year": 2019,
+      "schema": "aneel_v1_2018_2025",
+      "raw_unplanned_rows": 15651,
+      "dedup_rows": 15650,
+      "dedup_ratio": 1.0,
+      "negative_duration_rows_clamped": 0,
+      "expurgo_extreme_rows_retained": 842,
+      "min_date": "2019-01-01",
+      "max_date": "2019-12-31"
+    },
+    {
+      "year": 2020,
+      "schema": "aneel_v1_2018_2025",
+      "raw_unplanned_rows": 14926,
+      "dedup_rows": 14925,
+      "dedup_ratio": 1.0,
+      "negative_duration_rows_clamped": 0,
+      "expurgo_extreme_rows_retained": 586,
+      "min_date": "2020-01-01",
+      "max_date": "2020-12-31"
+    },
+    {
+      "year": 2021,
+      "schema": "aneel_v1_2018_2025",
+      "raw_unplanned_rows": 16206,
+      "dedup_rows": 16206,
+      "dedup_ratio": 1.0,
+      "negative_duration_rows_clamped": 0,
+      "expurgo_extreme_rows_retained": 929,
+      "min_date": "2021-01-01",
+      "max_date": "2021-12-31"
+    },
+    {
+      "year": 2022,
+      "schema": "aneel_v1_2018_2025",
+      "raw_unplanned_rows": 20196,
+      "dedup_rows": 20196,
+      "dedup_ratio": 1.0,
+      "negative_duration_rows_clamped": 0,
+      "expurgo_extreme_rows_retained": 2047,
+      "min_date": "2022-01-01",
+      "max_date": "2022-12-31"
+    },
+    {
+      "year": 2023,
+      "schema": "aneel_v1_2018_2025",
+      "raw_unplanned_rows": 23149,
+      "dedup_rows": 23149,
+      "dedup_ratio": 1.0,
+      "negative_duration_rows_clamped": 0,
+      "expurgo_extreme_rows_retained": 2715,
+      "min_date": "2023-01-01",
+      "max_date": "2023-12-31"
+    },
+    {
+      "year": 2024,
+      "schema": "aneel_v1_2018_2025",
+      "raw_unplanned_rows": 28816,
+      "dedup_rows": 28812,
+      "dedup_ratio": 1.0,
+      "negative_duration_rows_clamped": 0,
+      "expurgo_extreme_rows_retained": 3714,
+      "min_date": "2024-01-01",
+      "max_date": "2024-12-31"
+    },
+    {
+      "year": 2025,
+      "schema": "aneel_v1_2018_2025",
+      "raw_unplanned_rows": 66492,
+      "dedup_rows": 33245,
+      "dedup_ratio": 2.0,
+      "negative_duration_rows_clamped": 0,
+      "expurgo_extreme_rows_retained": 4286,
+      "min_date": "2025-01-01",
+      "max_date": "2025-12-31"
+    },
+    {
+      "year": 2026,
+      "schema": "aneel_v2_2026",
+      "raw_unplanned_rows": 28520,
+      "dedup_rows": 28520,
+      "dedup_ratio": 1.0,
+      "negative_duration_rows_clamped": 0,
+      "expurgo_extreme_rows_retained": 2002,
+      "min_date": "2026-01-01",
+      "max_date": "2026-10-31"
+    }
+  ],
+  "official_enel_sp_2026_emergencies": 6
+}

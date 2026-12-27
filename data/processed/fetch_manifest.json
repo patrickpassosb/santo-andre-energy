@@ -1,0 +1,98 @@
+{
+  "fetched_at_utc": "2026-12-27T21:02:36.786920+00:00",
+  "ckan_api_url": "https://dadosabertos.aneel.gov.br/api/3/action/package_show?id=interrupcoes-de-energia-eletrica-nas-redes-de-distribuicao",
+  "files": [
+    {
+      "filename": "indqual-municipio.csv",
+      "url": "https://dadosabertos.aneel.gov.br/dataset/db9c9f60-b3b5-4504-9dfe-2637922d53ce/resource/3f841488-80a8-42f2-a6ca-e0c593b228de/download/indqual-municipio.csv",
+      "bytes": 2182847,
+      "sha256": "5266ddad92c5ae6df164f76ac9e8061aed1e96f16da8da0f1e640d1691ca71a1"
+    },
+    {
+      "filename": "evento-situacao-emergencia.csv",
+      "url": "https://dadosabertos.aneel.gov.br/dataset/4788a5ec-3ce2-476d-b72a-337562e0d02d/resource/c45842cd-b870-4d81-82e3-c35d2f46855d/download/evento-situacao-emergencia.csv",
+      "bytes": 101939,
+      "sha256": "0a584965eca76865e5c5376bc50277cdb358101f7c6e70eb33fa2b43875e413b"
+    },
+    {
+      "filename": "interrupcoes-energia-eletrica-2026.parquet",
+      "url": "https://dadosabertos.aneel.gov.br/dataset/ccb25653-f07b-4f28-84c2-62a89d1f5a56/resource/cf722d0b-aa04-4681-bcd9-8a737e857182/download/interrupcoes-energia-eletrica-2026.parquet",
+      "bytes": 302708588,
+      "sha256": "a5822fc7a44194913cf6f0dd6df5909d7f09d0c45b45f1384f1821bf9958300b",
+      "aneel_last_modified": "2026-12-14T12:50:41.462519",
+      "year": 2026
+    },
+    {
+      "filename": "interrupcoes-energia-eletrica-2025.parquet",
+      "url": "https://dadosabertos.aneel.gov.br/dataset/ccb25653-f07b-4f28-84c2-62a89d1f5a56/resource/691de320-cb3d-471b-b9ec-8c1b86af8c83/download/interrupcoes-energia-eletrica-2025.parquet",
+      "bytes": 424438257,
+      "sha256": "9dac58b9b3c1f5eb5633dd853dc0f203bd9a703bedd1f41c968889a1a7e6eea5",
+      "aneel_last_modified": "2026-11-12T17:34:39.604642",
+      "year": 2025
+    },
+    {
+      "filename": "interrupcoes-energia-eletrica-2024.parquet",
+      "url": "https://dadosabertos.aneel.gov.br/dataset/ccb25653-f07b-4f28-84c2-62a89d1f5a56/resource/fc5ca52c-329c-4443-a2d6-08ccec711ade/download/interrupcoes-energia-eletrica-2024.parquet",
+      "bytes": 254287817,
+      "sha256": "efc99645fb2a7d55f5ce2f6f2b080c83282a95a412b1667a8b50d1ef32b09819",
+      "aneel_last_modified": "2026-11-12T17:37:38.794119",
+      "year": 2024
+    },
+    {
+      "filename": "interrupcoes-energia-eletrica-2023.parquet",
+      "url": "https://dadosabertos.aneel.gov.br/dataset/ccb25653-f07b-4f28-84c2-62a89d1f5a56/resource/ddc26540-cd8c-4eef-a1ad-a234d24ed9c4/download/interrupcoes-energia-eletrica-2023.parquet",
+      "bytes": 246009645,
+      "sha256": "fc9f9413fd440d5e50ab477ec18cf8feafd083197785d63859f629379d051d6e",
+      "aneel_last_modified": "2026-11-12T17:39:14.316031",
+      "year": 2023
+    },
+    {
+      "filename": "interrupcoes-energia-eletrica-2022.parquet",
+      "url": "https://dadosabertos.aneel.gov.br/dataset/ccb25653-f07b-4f28-84c2-62a89d1f5a56/resource/f40b948c-81a3-4d56-8e35-0af9c2533178/download/interrupcoes-energia-eletrica-2022.parquet",
+      "bytes": 229322133,
+      "sha256": "c02d7752a62cf3a6d1eb687e1cfcd3c15300afd0f2aeb5c3562a62e34b6c1141",
+      "aneel_last_modified": "2026-11-12T17:39:46.220108",
+      "year": 2022
+    },
+    {
+      "filename": "interrupcoes-energia-eletrica-2021.parquet",
+      "url": "https://dadosabertos.aneel.gov.br/dataset/ccb25653-f07b-4f28-84c2-62a89d1f5a56/resource/011e0086-8b2f-4fbc-a32b-f7c0f7bc9957/download/interrupcoes-energia-eletrica-2021.parquet",
+      "bytes": 212801839,
+      "sha256": "c5cd4811a52523177e9c9f55b352d4d60b5cbe6db3005925dc06da6494046318",
+      "aneel_last_modified": "2026-11-12T17:38:24.603099",
+      "year": 2021
+    },
+    {
+      "filename": "interrupcoes-energia-eletrica-2020.parquet",
+      "url": "https://dadosabertos.aneel.gov.br/dataset/ccb25653-f07b-4f28-84c2-62a89d1f5a56/resource/19b932c7-08a4-48a2-a073-ca339b13deb3/download/interrupcoes-energia-eletrica-2020.parquet",
+      "bytes": 209357118,
+      "sha256": "da000d994a6048d065a5b50a666c4c23eefc555fea8b740385646c1cb9c92e2b",
+      "aneel_last_modified": "2026-11-12T17:33:51.499713",
+      "year": 2020
+    },
+    {
+      "filename": "interrupcoes-energia-eletrica-2019.parquet",
+      "url": "https://dadosabertos.aneel.gov.br/dataset/ccb25653-f07b-4f28-84c2-62a89d1f5a56/resource/140e1704-9533-4004-b8ca-3d38cc8e4ba2/download/interrupcoes-energia-eletrica-2019.parquet",
+      "bytes": 206792500,
+      "sha256": "9f028b8a06171a0d95cc82d9408ffc99579a93ad0d3e1c274861e10d4fbc921b",
+      "aneel_last_modified": "2026-11-12T17:38:03.209960",
+      "year": 2019
+    },
+    {
+      "filename": "interrupcoes-energia-eletrica-2018.parquet",
+      "url": "https://dadosabertos.aneel.gov.br/dataset/ccb25653-f07b-4f28-84c2-62a89d1f5a56/resource/d669e835-0b8e-47e4-94b4-a3012b3abfc6/download/interrupcoes-energia-eletrica-2018.parquet",
+      "bytes": 191088888,
+      "sha256": "f49c77b5a38c5450864c57d8a703fc96766e938b3a09318287ebbbaf611367cb",
+      "aneel_last_modified": "2026-11-12T17:38:46.802586",
+      "year": 2018
+    },
+    {
+      "filename": "interrupcoes-energia-eletrica-2017.parquet",
+      "url": "https://dadosabertos.aneel.gov.br/dataset/ccb25653-f07b-4f28-84c2-62a89d1f5a56/resource/92198821-d0a9-4279-985b-320e18c9e6c0/download/interrupcoes-energia-eletrica-2017.parquet",
+      "bytes": 73442710,
+      "sha256": "9442f7278ab17b33d4e8231c463d526f2b207d3d2285d8fffe28e37df1536a60",
+      "aneel_last_modified": "2026-11-12T17:36:48.560102",
+      "year": 2017
+    }
+  ]
+}

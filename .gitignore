@@ -1,0 +1,16 @@
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Raw ANEEL downloads (reproducibly fetched via scripts/fetch_aneel.py)
+data/raw/
+
+# OS / editors / scratch
+.DS_Store
+*.swp
+tmp/
+.env
+.env.*

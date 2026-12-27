@@ -1,0 +1,56 @@
+[
+  {
+    "event_code": "ISE 01 - 01/2026 - SP",
+    "start_ts": "2026-01-07 12:00:00",
+    "end_ts": "2026-01-09 18:00:00",
+    "chi_limit_enel_sp": 682535.68,
+    "chi_total_enel_sp": 769050.61,
+    "contingency_activated": "Sim",
+    "origin": "Evento oriundo de ultrapassagem do CHI Limite"
+  },
+  {
+    "event_code": "ISE 02 - 01/2026 - SP",
+    "start_ts": "2026-01-12 18:00:00",
+    "end_ts": "2026-01-20 20:00:00",
+    "chi_limit_enel_sp": 682535.68,
+    "chi_total_enel_sp": 2989344.86,
+    "contingency_activated": "Sim",
+    "origin": "Evento oriundo de ultrapassagem do CHI Limite"
+  },
+  {
+    "event_code": "ISE 03 - 02/2026 - SP",
+    "start_ts": "2026-02-01 04:00:00",
+    "end_ts": "2026-02-04 20:00:00",
+    "chi_limit_enel_sp": 682535.68,
+    "chi_total_enel_sp": 1055165.29,
+    "contingency_activated": "Sim",
+    "origin": "Evento oriundo de ultrapassagem do CHI Limite"
+  },
+  {
+    "event_code": "ISE 04 - 03/2026 - SP",
+    "start_ts": "2026-03-06 04:00:00",
+    "end_ts": "2026-03-09 23:00:00",
+    "chi_limit_enel_sp": 682535.68,
+    "chi_total_enel_sp": 1143365.97,
+    "contingency_activated": "Sim",
+    "origin": "Evento oriundo de ultrapassagem do CHI Limite"
+  },
+  {
+    "event_code": "ISE 05 - 08/2026 - SP",
+    "start_ts": "2026-08-30 06:00:00",
+    "end_ts": "2026-09-08 23:00:00",
+    "chi_limit_enel_sp": 682535.68,
+    "chi_total_enel_sp": 2103403.71,
+    "contingency_activated": "Sim",
+    "origin": "Evento oriundo de ultrapassagem do CHI Limite"
+  },
+  {
+    "event_code": "ISE 06 - 09/2026 - SP",
+    "start_ts": "2026-09-10 03:00:00",
+    "end_ts": "2026-09-15 22:00:00",
+    "chi_limit_enel_sp": 682535.68,
+    "chi_total_enel_sp": 1485736.46,
+    "contingency_activated": "NÃ£o",
+    "origin": "Evento oriundo de ultrapassagem do CHI Limite"
+  }
+]

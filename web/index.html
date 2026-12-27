@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Santo André · Alerta de Apagões Enel SP (24h–48h)</title>
+<meta name="description" content="Previsão aberta de grandes apagões em Santo André (Enel SP) 24h a 48h antes da tempestade usando dados reais da ANEEL (2018–2026) e previsões meteorológicas públicas." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Santo André · Previsão de Grandes Apagões (Enel SP) — 24h a 48h Antes" />
+<meta property="og:description" content="100% dados reais da ANEEL (2018–2026) + previsões GFS/ICON arquivadas. Mapa das áreas que mais ficam sem luz em Santo André e avaliação honesta em 2025 e 2026." />
+<meta property="og:image" content="https://patrickpassosb.github.io/santo-andre-energy/docs/figures/web-desktop.png" />
+<style>
+  :root {
+    --bg: #f8f9fb;
+    --paper: #ffffff;
+    --soft: #f1f4f8;
+    --line: #dde3ea;
+    --line-soft: #eaeff4;
+    --ink: #111827;
+    --muted: #4b5563;
+    --teal: #0b7a6e;
+    --teal-bg: #e7f6f4;
+    --teal-dark: #075950;
+    --warn: #b93822;
+    --warn-bg: #fdf0ed;
+    --amber: #8a5106;
+    --amber-bg: #fef7e7;
+    --slate: #64748b;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 20px 20px 48px; }
+
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px;
+  }
+  .brand { font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal); }
+  .lang-switch {
+    display: inline-flex; flex-shrink: 0; background: var(--paper); border: 1px solid var(--line);
+    border-radius: 999px; padding: 2px;
+  }
+  .lang-btn {
+    border: none; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 700;
+    padding: 5px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  }
+  .lang-btn.active { background: var(--ink); color: #fff; }
+
+  /* Tight Hero */
+  .hero { margin-bottom: 18px; }
+  h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.15; letter-spacing: -0.03em; max-width: 30ch; }
+  .lead { margin: 0; font-size: 15.5px; color: var(--muted); max-width: 68ch; }
+
+  /* Live 48h Risk Strip */
+  .live-card {
+    background: var(--paper); border: 1.5px solid var(--line); border-radius: 16px;
+    padding: 16px 18px; margin-bottom: 16px;
+  }
+  .live-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .live-title { font-size: 13px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); }
+  .live-meta { font-size: 12px; color: var(--muted); }
+  .live-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .live-box {
+    background: var(--bg); border: 1px solid var(--line-soft); border-radius: 12px; padding: 12px 14px;
+  }
+  .live-box.risk-low { background: #f3fbfa; border-color: #b7dfd9; }
+  .live-box.risk-watch { background: var(--amber-bg); border-color: #f2d39b; }
+  .live-box.risk-high { background: var(--warn-bg); border-color: #f0c2b7; }
+  .lb-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .lb-val { font-size: 20px; font-weight: 900; margin: 3px 0 2px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .risk-low .lb-val { color: var(--teal-dark); }
+  .risk-watch .lb-val { color: var(--amber); }
+  .risk-high .lb-val { color: var(--warn); }
+  .lb-sub { font-size: 12px; color: var(--muted); line-height: 1.38; }
+
+  /* 2 Clear Proof Cards */
+  .opt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+  .opt-card {
+    background: var(--paper); border: 1.5px solid var(--line); border-radius: 16px; padding: 20px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .opt-card.primary { border-color: var(--teal); background: linear-gradient(180deg, #f3fbfa 0%, #ffffff 36%); }
+  .opt-card.limit { border-color: #f0d0a0; background: linear-gradient(180deg, #fffaf0 0%, #ffffff 36%); }
+  .pill {
+    display: inline-block; align-self: flex-start; font-size: 10.5px; font-weight: 800;
+    letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 9px; border-radius: 6px;
+  }
+  .pill.solid { background: var(--teal); color: #fff; }
+  .pill.amber { background: var(--amber-bg); color: var(--amber); border: 1px solid #f2d39b; }
+  .opt-card h2 { margin: 0; font-size: 18px; line-height: 1.25; letter-spacing: -0.015em; min-height: 2.5em; }
+  .hero-num-row { display: flex; align-items: baseline; gap: 10px; margin: 2px 0; }
+  .hero-num {
+    font-size: 38px; font-weight: 900; line-height: 1; letter-spacing: -0.04em;
+    color: var(--teal); font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0;
+  }
+  .opt-card.limit .hero-num { color: var(--amber); }
+  .hero-num-lbl { font-size: 13.5px; font-weight: 600; color: var(--muted); line-height: 1.3; }
+  .opt-bullets {
+    margin: 4px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line-soft);
+    list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; color: var(--ink);
+  }
+  .opt-bullets li { display: flex; gap: 8px; align-items: flex-start; }
+  .opt-bullets .chk { color: var(--teal); font-weight: 800; flex-shrink: 0; }
+  .opt-bullets .note-mark { color: var(--amber); font-weight: 800; flex-shrink: 0; }
+
+  /* Worst Areas Accountability Section */
+  .sec-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .sec-title { margin: 0 0 3px; font-size: 19px; letter-spacing: -0.02em; }
+  .sec-sub { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .filter-pills { display: inline-flex; gap: 6px; }
+  .flt-btn {
+    border: 1px solid var(--line); background: var(--paper); color: var(--muted);
+    font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 999px; cursor: pointer;
+  }
+  .flt-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+  .rank-card {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
+    padding: 16px 18px; margin-bottom: 16px;
+  }
+  .rank-row {
+    display: grid; grid-template-columns: 230px 1fr 150px; gap: 14px; align-items: center;
+    padding: 10px 4px; border-bottom: 1px solid var(--line-soft);
+  }
+  .rank-row:last-child { border-bottom: none; }
+  .rk-name { font-weight: 800; font-size: 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .rk-tag {
+    font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+    background: var(--teal-bg); color: var(--teal-dark); text-transform: uppercase;
+  }
+  .rk-tag.border { background: var(--soft); color: var(--slate); }
+  .rk-sub { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+  .bar-val { font-weight: 800; color: var(--ink); }
+  .bar-wx { color: var(--muted); }
+  .track { height: 10px; background: var(--soft); border-radius: 999px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 999px; background: var(--teal); }
+  .fill.high { background: var(--warn); }
+  .rk-right { text-align: right; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.4; }
+  .rk-right b { color: var(--ink); }
+  .rank-note {
+    margin-top: 12px; padding: 11px 14px; background: var(--soft); border-radius: 10px;
+    font-size: 13px; color: var(--ink); line-height: 1.48;
+  }
+
+  /* Collapsed Technical Drawer */
+  details.tech-drawer {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px;
+  }
+  details.tech-drawer summary {
+    cursor: pointer; font-weight: 700; font-size: 13.5px; color: var(--muted); list-style: none;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  details.tech-drawer summary::-webkit-details-marker { display: none; }
+  details.tech-drawer summary::after { content: "+"; font-family: var(--mono); font-size: 18px; color: var(--teal); }
+  details.tech-drawer[open] summary::after { content: "−"; }
+  details.tech-drawer[open] summary { color: var(--ink); }
+  .tech-body { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line-soft); font-size: 13px; color: var(--muted); }
+  .tech-body h3 { margin: 16px 0 6px; font-size: 14px; color: var(--ink); }
+  .tech-body h3:first-child { margin-top: 0; }
+  .tech-caveat {
+    background: var(--amber-bg); border: 1px solid #f0c993; border-radius: 8px;
+    padding: 10px 12px; color: #5c3704; font-size: 12.5px; line-height: 1.5; margin-bottom: 12px;
+  }
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--line-soft); border-radius: 8px; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  th { background: var(--soft); text-align: left; padding: 7px 8px; font-size: 10px; text-transform: uppercase; white-space: nowrap; color: var(--ink); }
+  td { padding: 6px 8px; border-top: 1px solid var(--line-soft); white-space: nowrap; font-family: var(--mono); color: var(--ink); }
+  td:first-child { font-family: var(--sans); font-weight: 600; }
+
+  footer {
+    margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+  }
+
+  @media (max-width: 760px) {
+    .live-grid, .opt-grid { grid-template-columns: 1fr; }
+    .opt-card h2 { min-height: 0; }
+    .rank-row { grid-template-columns: 1fr; gap: 6px; }
+    .rk-right { text-align: left; }
+  }
+  @media (max-width: 520px) {
+    .wrap { padding: 14px 14px 36px; }
+    h1 { font-size: 23px; }
+    .lead { font-size: 14px; }
+    .opt-card { padding: 16px; }
+    .hero-num { font-size: 33px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand" id="brand"></div>
+    <div class="lang-switch" role="group" aria-label="Idioma / Language">
+      <button class="lang-btn" id="btnPt">PT-BR</button>
+      <button class="lang-btn" id="btnEn">EN</button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <h1 id="heroTitle"></h1>
+    <p class="lead" id="heroLead"></p>
+  </header>
+
+  <section class="live-card">
+    <div class="live-head">
+      <div class="live-title" id="liveTitle"></div>
+      <div class="live-meta" id="liveMeta"></div>
+    </div>
+    <div class="live-grid" id="liveGrid"></div>
+  </section>
+
+  <section class="opt-grid" id="proofGrid"></section>
+
+  <div class="sec-head">
+    <div>
+      <h2 class="sec-title" id="rankTitle"></h2>
+      <p class="sec-sub" id="rankSub"></p>
+    </div>
+    <div class="filter-pills">
+      <button class="flt-btn active" id="fltCore5"></button>
+      <button class="flt-btn" id="fltAll10"></button>
+    </div>
+  </div>
+  <section class="rank-card">
+    <div id="rankRows"></div>
+    <div class="rank-note" id="rankNote"></div>
+  </section>
+
+  <details class="tech-drawer">
+    <summary id="techSummary"></summary>
+    <div class="tech-body" id="techBody"></div>
+  </details>
+
+  <footer id="footer"></footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function() {
+  const B = window.ENERGY_BUNDLE;
+  if (!B) return;
+
+  function fmt(val, dec, lang) {
+    const s = Math.abs(val).toFixed(dec);
+    const out = lang === "pt" ? s.replace(".", ",") : s;
+    return val < 0 ? `−${out}` : out;
+  }
+
+  function initialLang() {
+    const qs = new URLSearchParams(window.location.search).get("lang");
+    if (qs === "pt" || qs === "en") return qs;
+    return (navigator.language || "en").toLowerCase().startsWith("pt") ? "pt" : "en";
+  }
+
+  let lang = initialLang();
+  let showAll10 = false;
+  let liveState = null; // populated asynchronously on https/http via live Open-Meteo CORS API
+  const $ = (id) => document.getElementById(id);
+
+  function scoreLinearModel(model, featMap) {
+    let raw = model.ridge_intercept;
+    for (let i = 0; i < model.features.length; i++) {
+      const f = model.features[i];
+      let v = featMap[f];
+      if (v === null || v === undefined || Number.isNaN(v)) v = model.train_medians[i];
+      const z = (v - model.scaler_mean[i]) / model.scaler_scale[i];
+      raw += z * model.ridge_coef[i];
+    }
+    const prob = 1.0 / (1.0 + Math.exp(-(model.platt_coef * raw + model.platt_intercept)));
+    let tier = "low";
+    if (raw >= model.cutoffs.high_alert_10yr) tier = "high";
+    else if (raw >= model.cutoffs.watch_alert_25yr) tier = "watch";
+    return { raw, prob, tier };
+  }
+
+  async function tryFetchLiveForecast() {
+    if (window.location.protocol === "file:") return; // deterministic offline mode for local screenshots
+    try {
+      const base = "https://api.open-meteo.com/v1/forecast?latitude=-23.6639&longitude=-46.5383&timezone=America/Sao_Paulo&past_days=8&forecast_days=4";
+      const [gfsRes, iconRes] = await Promise.all([
+        fetch(base + "&models=gfs_seamless&hourly=wind_gusts_10m,precipitation,temperature_2m,cape,soil_moisture_0_to_10cm,soil_moisture_10_to_40cm"),
+        fetch(base + "&models=icon_seamless&hourly=wind_gusts_10m,precipitation,temperature_2m"),
+      ]);
+      if (!gfsRes.ok || !iconRes.ok) return;
+      const gfs = (await gfsRes.json()).hourly;
+      const icon = (await iconRes.json()).hourly;
+
+      const byDate = {};
+      for (let i = 0; i < gfs.time.length; i++) {
+        const d = gfs.time[i].slice(0, 10);
+        if (!byDate[d]) byDate[d] = { gGust: [], gPr: [], gT: [], gCape: [], soil0: [], soil7: [], iGust: [], iPr: [] };
+        byDate[d].gGust.push(gfs.wind_gusts_10m[i]);
+        byDate[d].gPr.push(gfs.precipitation[i]);
+        byDate[d].gT.push(gfs.temperature_2m[i]);
+        byDate[d].gCape.push(gfs.cape ? gfs.cape[i] : null);
+        byDate[d].soil0.push(gfs.soil_moisture_0_to_10cm ? gfs.soil_moisture_0_to_10cm[i] : null);
+        byDate[d].soil7.push(gfs.soil_moisture_10_to_40cm ? gfs.soil_moisture_10_to_40cm[i] : null);
+      }
+      for (let i = 0; i < icon.time.length; i++) {
+        const d = icon.time[i].slice(0, 10);
+        if (!byDate[d]) continue;
+        byDate[d].iGust.push(icon.wind_gusts_10m[i]);
+        byDate[d].iPr.push(icon.precipitation[i]);
+      }
+      const dates = Object.keys(byDate).sort();
+      const todayStr = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+      const todayIdx = dates.indexOf(todayStr);
+      if (todayIdx < 7 || todayIdx + 2 >= dates.length) return;
+
+      const arrMax = (a) => { const v = a.filter(x => x !== null && x !== undefined); return v.length ? Math.max(...v) : null; };
+      const arrSum = (a) => { const v = a.filter(x => x !== null && x !== undefined); return v.length ? v.reduce((p, c) => p + c, 0) : null; };
+      const arrMean = (a) => { const v = a.filter(x => x !== null && x !== undefined); return v.length ? v.reduce((p, c) => p + c, 0) / v.length : null; };
+
+      function evalDay(lead) {
+        const dStr = dates[todayIdx + lead];
+        const cur = byDate[dStr];
+        const lagIdx = todayIdx; // latest observed day (<= D - lead)
+        const lagD = byDate[dates[lagIdx]];
+        const rain3 = [0, 1, 2].reduce((acc, k) => acc + (arrSum(byDate[dates[lagIdx - k]].gPr) || 0), 0);
+        const rain7 = [0, 1, 2, 3, 4, 5, 6].reduce((acc, k) => acc + (arrSum(byDate[dates[lagIdx - k]].gPr) || 0), 0);
+        const gMax = arrMax(cur.gGust), iMax = arrMax(cur.iGust);
+        const ensMax = (gMax !== null && iMax !== null) ? Math.max(gMax, iMax) : (gMax ?? iMax);
+        const soil0 = arrMean(lagD.soil0), soil7 = arrMean(lagD.soil7);
+        const dtObj = new Date(dStr + "T12:00:00Z");
+        const startYr = new Date(Date.UTC(dtObj.getUTCFullYear(), 0, 0));
+        const doy = Math.floor((dtObj - startYr) / 86400000);
+        const tag = `day${lead}`, lag = `lag${lead}`;
+        const fmap = {
+          [`gfs_${tag}_gust_max`]: gMax,
+          [`icon_${tag}_gust_max`]: iMax,
+          [`ens_${tag}_gust_max`]: ensMax,
+          [`ens_${tag}_gust_spread`]: (gMax !== null && iMax !== null) ? Math.abs(gMax - iMax) : null,
+          [`gfs_${tag}_gust_h45`]: cur.gGust.filter(x => x !== null && x >= 45).length,
+          [`gfs_${tag}_precip_sum`]: arrSum(cur.gPr),
+          [`icon_${tag}_precip_sum`]: arrSum(cur.iPr),
+          [`ens_${tag}_precip_1h_max`]: Math.max(arrMax(cur.gPr) || 0, arrMax(cur.iPr) || 0),
+          [`gfs_${tag}_cape_max`]: arrMax(cur.gCape),
+          [`gfs_${tag}_temp_max`]: arrMax(cur.gT),
+          [`era5_soil_0_7_${lag}`]: soil0,
+          [`era5_soil_7_28_${lag}`]: soil7,
+          [`era5_rain_3d_${lag}`]: rain3,
+          [`era5_rain_7d_${lag}`]: rain7,
+          [`gust_x_soil_${tag}`]: (ensMax !== null && soil0 !== null) ? ensMax * soil0 : null,
+          sin_doy: Math.sin(2 * Math.PI * doy / 365.25),
+          cos_doy: Math.cos(2 * Math.PI * doy / 365.25),
+        };
+        const model = lead === 1 ? B.summary.live_browser_models.day1_24h : B.summary.live_browser_models.day2_48h;
+        const sc = scoreLinearModel(model, fmap);
+        return { date: dStr, ensGust: ensMax, rainSum: Math.max(arrSum(cur.gPr) || 0, arrSum(cur.iPr) || 0), rain7, ...sc };
+      }
+
+      liveState = { d1: evalDay(1), d2: evalDay(2), updated: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) };
+      render();
+    } catch (_) { /* keep clean snapshot fallback */ }
+  }
+
+  const COPY = {
+    pt: {
+      brand: "Santo André · Enel SP · Previsão de Apagões",
+      heroTitle: "Dá para prever grandes apagões em Santo André 24h a 48h antes da tempestade?",
+      heroLead: "Sim para temporais fortes — usando 100% dados reais da ANEEL (2018–2026) e previsões públicas (R$ 0 em sensores). Não prevê falhas em dia de sol nem rajadas muito locais.",
+      liveTitle: "Status e Risco em Santo André (Próximas 48h)",
+      liveMetaLive: (t) => `Previsão ao vivo (GFS + ICON · atualizado ${t})`,
+      liveMetaSnap: (t) => `Previsão salva (GFS + ICON · emitida ${t} BRT · atualiza ao vivo online)`,
+      liveMetaOffline: "Abra online para rodar a previsão ao vivo (Open-Meteo GFS + ICON)",
+      riskWords: { low: "Risco Baixo", watch: "Atenção", high: "Alerta Alto" },
+      liveFallbackD1: { lbl: "Amanhã (+24h)", val: "—", sub: "Previsão ao vivo indisponível offline" },
+      liveFallbackD2: { lbl: "Depois de amanhã (+48h)", val: "—", sub: "Previsão ao vivo indisponível offline" },
+      enelBox: (snap) => ({
+        lbl: "Enel SP · Santo André (último registro)",
+        val: `${snap.customers_without_power.toLocaleString("pt-BR")} sem luz`,
+        sub: `${snap.pct_without_power}% de ${snap.active_customers.toLocaleString("pt-BR")} imóveis · ${snap.updated_brt}`
+      }),
+      liveDaySub: (d) => `Rajada prev. ${fmt(d.ensGust || 0, 0, "pt")} km/h · Chuva ${fmt(d.rainSum || 0, 0, "pt")} mm · Acum. 7d: ${fmt(d.rain7 || 0, 0, "pt")} mm`,
+      proofCards: (s) => {
+        const fc25 = s.forward_chain_2024_to_2025;
+        const m26 = s.experiments.med_24h.test_2026;
+        const e26 = s.experiments.elev_24h.test_2026;
+        const nElev = s.panel_counts.test_2026_elev_core5_days;
+        const nNonWx = s.panel_counts.test_2026_elev_non_weather;
+        const sevHi26 = e26.MODEL_SEVERITY.operating_tiers.high_alert_10yr;
+        const wndHi26 = e26.BASE_WIND.operating_tiers.high_alert_10yr;
+        const sev25_24 = fc25.med_24h.MODEL_SEVERITY.operating_tiers.high_alert_10yr;
+        const wnd25_24 = fc25.med_24h.BASE_WIND.operating_tiers.high_alert_10yr;
+        const sev25_48 = fc25.med_48h.MODEL_SEVERITY.operating_tiers.high_alert_10yr;
+        const wnd25_48 = fc25.med_48h.BASE_WIND.operating_tiers.high_alert_10yr;
+        return [
+          {
+            cls: "primary", pillCls: "solid",
+            pill: "100% dados reais · 24h a 48h antes",
+            title: "1. Pega grandes temporais com muito menos alarmes falsos",
+            num: `${sevHi26.tp_days}/4`,
+            numLbl: "emergências oficiais da ANEEL que atingiram Santo André em 2026 pegas 24h antes (vs. 1/4 só olhando vento)",
+            bullets: [
+              { mark: "✓", cls: "chk", html: `<b>2026 (Jan–Out, fora do treino):</b> pegou <b>19/01 (26 mil casas)</b>, <b>01/09 (19 mil)</b> e <b>11/09 (51 mil)</b> no Alerta Alto com apenas <b>${fmt(sevHi26.false_alarms_per_year, 0, "pt")} alarmes falsos/ano</b> (perdeu 08/01)` },
+              { mark: "✓", cls: "chk", html: `<b>2025 inteiro (365 dias fora do treino):</b> no Alerta Alto 24h teve só <b>${fmt(sev25_24.false_alarms_per_year, 0, "pt")} alarme falso no ano</b> (vs. ${fmt(wnd25_24.false_alarms_per_year, 0, "pt")} da regra só de vento); em 48h, metade dos falsos (${fmt(sev25_48.false_alarms_per_year, 0, "pt")} vs. ${fmt(wnd25_48.false_alarms_per_year, 0, "pt")})` },
+              { mark: "✓", cls: "chk", html: `<b>Por que funciona melhor:</b> combina <b>2 previsões (GFS + ICON) + solo molhado dos dias anteriores</b> (árvores caem 2–5× mais fácil em solo encharcado)` }
+            ]
+          },
+          {
+            cls: "limit", pillCls: "amber",
+            pill: "Limites honestos · Sem milagre",
+            title: "2. O que previsão do tempo NÃO consegue avisar 24h antes",
+            num: `${sevHi26.fn_days}/${nElev}`,
+            numLbl: "dias ruins em 2026 não dispararam Alerta Alto 24h antes",
+            bullets: [
+              { mark: "•", cls: "note-mark", html: `<b>Apagões sem chuva (${nNonWx} de ${nElev}):</b> ex.: <b>17/03/2026 (238 mil casas, 0% clima)</b> — falha de rede/terceiros em dia seco` },
+              { mark: "•", cls: "note-mark", html: `<b>Pancadas muito locais (microexplosões):</b> temporais de 2–5 km (ex.: 27/01/2026) exigem radar 1–3h antes, não previsão global de 24h` },
+              { mark: "•", cls: "note-mark", html: `<b>Uso prático (R$ 0 em sensores):</b> serve para Defesa Civil, hospitais e equipes de poda se prepararem antes de frentes frias fortes — não substitui manutenção da Enel` }
+            ]
+          }
+        ];
+      },
+      rankTitle: "Onde mais falta luz em Santo André (dados reais ANEEL 2018–2026)",
+      rankSub: "Média real de horas sem energia por imóvel/ano (2024–2025, incluindo dias críticos que a Enel expurga da meta).",
+      fltCore5: "5 áreas principais (≥75% SA)",
+      fltAll10: "Todas as 10 áreas",
+      tagCore: "Santo André",
+      tagExcl: "100% Santo André",
+      tagBorder: (pct) => `${fmt(pct, 0, "pt")}% em SA`,
+      barUnit: "h/ano por imóvel",
+      wxShare: (pct) => `${fmt(pct, 0, "pt")}% clima/árvores`,
+      restoreTxt: (med, p90) => `Conserto mediano: <b>${fmt(med, 1, "pt")}h</b><br>10% piores: <b>>${fmt(p90, 0, "pt")}h</b>`,
+      rankNote: "<b>Ação direta para a Prefeitura e Defesa Civil:</b> De <b>61% a 75%</b> das horas sem luz nas 5 áreas centrais de Santo André vêm de vento e árvores (e 10% dos apagões passam de <b>20 horas</b>). <b>Utinga, Vitória e Rio Grande (Paranapiacaba)</b> lideram — mapa pronto para priorizar poda preventiva e cobrar a Enel SP.",
+      techSummary: "Ver auditoria técnica completa (metodologia, 2025 vs 2026, todos os 22 dias ruins e limitações)",
+      techCaveat: "<b>Notas metodológicas e limitações (v0.1):</b> (1) <b>ANEEL 2025 duplicado:</b> o arquivo nacional <code>2025.parquet</code> da ANEEL tem duplicação exata de 2,00× em todas as linhas (66.492 brutas → 33.245 únicas em Santo André), corrigida deterministicamente; 2017 não possui registros da Enel SP. (2) <b>Higiene geográfica:</b> filtramos estritamente <code>IBGE 3547809</code> (excluindo Santo André/PB <code>2513851</code> e o conjunto mega <code>3549</code> de 24 cidades). (3) <b>Poder estatístico em 2026:</b> o arquivo ANEEL 2026 vai até 31/10/2026 (304 dias, sem nov–dez), tendo apenas <b>n=1</b> dia acima do corte IEEE 1366 <code>2,5-beta</code> (<code>T_MED = 13,28 min/dia</code>, fixado em 2020–2025). Por isso reportamos também o ano completo inédito de <b>2025 (365 dias, 8 dias MED / 4 episódios)</b> e os <b>22 dias elevados (≥15 mil CHI)</b> de 2026. (4) <b>Zero vazamento:</b> todas as variáveis usam estritamente <code>previous-runs-api</code> (GFS + ICON emitidos 24h/48h antes) e umidade do solo ERA5 defasada ≤ D−L. Em 2025, a calibração Platt treinada só em 2024 piorou o Brier (0,0212 vs 0,0159) mesmo elevando PR-AUC (0,503 vs 0,455) e cortando falsos alarmes.",
+      tbl1Title: "Benchmarks fora da amostra — 2026 (304 dias, Jan–Out) e 2025 completo (365 dias)",
+      tbl1Hdr: ["Teste", "Modelo", "PR-AUC", "ROC", "Brier", "Alerta Alto (TP/FN · FA/ano)", "Atenção (TP/FN · FA/ano)"],
+      tbl2Title: "Auditoria de todos os 22 dias elevados em 2026 (≥15.000 CHI nas 5 áreas centrais)",
+      tbl2Hdr: ["Data", "Imóveis", "CHI", "Causa dominante", "% Clima", "GFS/ICON 24h", "CAPE / Solo", "Modelo (A/At)", "Vento (A/At)"],
+      footerL: "Apache-2.0 · ANEEL Dados Abertos (2018–2026) · Open-Meteo (GFS, ICON, ERA5) · Enel SP",
+      footerR: "Tokens4Humanity #1 · Santo André, SP (IBGE 3547809)"
+    },
+    en: {
+      brand: "Santo André · Enel SP · Power Outage Early Warning",
+      heroTitle: "Can we warn Santo André 24h–48h before major Enel power outages?",
+      heroLead: "Yes for major windstorms — using 100% real ANEEL outage records (2018–2026) and free public weather forecasts (R$ 0 in new sensors). Cannot catch sunny-day grid faults or tiny local microbursts.",
+      liveTitle: "Santo André Live Status & 48h Risk",
+      liveMetaLive: (t) => `Live browser inference (GFS + ICON · updated ${t})`,
+      liveMetaSnap: (t) => `Saved forecast (GFS + ICON · issued ${t} BRT · refreshes live online)`,
+      liveMetaOffline: "Open online to fetch live 48h forecast (Open-Meteo GFS + ICON)",
+      riskWords: { low: "Low Risk", watch: "Watch", high: "High Alert" },
+      liveFallbackD1: { lbl: "Tomorrow (+24h)", val: "—", sub: "Live forecast unavailable offline" },
+      liveFallbackD2: { lbl: "Day After (+48h)", val: "—", sub: "Live forecast unavailable offline" },
+      enelBox: (snap) => ({
+        lbl: "Enel SP · Santo André (latest snapshot)",
+        val: `${snap.customers_without_power.toLocaleString("en-US")} out`,
+        sub: `${String(snap.pct_without_power).replace(",", ".")}% of ${snap.active_customers.toLocaleString("en-US")} homes · ${snap.updated_brt}`
+      }),
+      liveDaySub: (d) => `Forecast gust ${fmt(d.ensGust || 0, 0, "en")} km/h · Rain ${fmt(d.rainSum || 0, 0, "en")} mm · 7d rain: ${fmt(d.rain7 || 0, 0, "en")} mm`,
+      proofCards: (s) => {
+        const fc25 = s.forward_chain_2024_to_2025;
+        const e26 = s.experiments.elev_24h.test_2026;
+        const nElev = s.panel_counts.test_2026_elev_core5_days;
+        const nNonWx = s.panel_counts.test_2026_elev_non_weather;
+        const sevHi26 = e26.MODEL_SEVERITY.operating_tiers.high_alert_10yr;
+        const sev25_24 = fc25.med_24h.MODEL_SEVERITY.operating_tiers.high_alert_10yr;
+        const wnd25_24 = fc25.med_24h.BASE_WIND.operating_tiers.high_alert_10yr;
+        const sev25_48 = fc25.med_48h.MODEL_SEVERITY.operating_tiers.high_alert_10yr;
+        const wnd25_48 = fc25.med_48h.BASE_WIND.operating_tiers.high_alert_10yr;
+        return [
+          {
+            cls: "primary", pillCls: "solid",
+            pill: "100% real data · 24h–48h lead",
+            title: "1. Catches major storms with far fewer false alarms",
+            num: `${sevHi26.tp_days}/4`,
+            numLbl: "official 2026 ANEEL emergencies hitting Santo André caught 24h early (vs. 1/4 wind-only)",
+            bullets: [
+              { mark: "✓", cls: "chk", html: `<b>Unseen 2026 (Jan–Oct):</b> caught <b>Jan 19 (26k homes)</b>, <b>Sep 1 (19k)</b>, and <b>Sep 11 (51k)</b> at High Alert with just <b>${fmt(sevHi26.false_alarms_per_year, 0, "en")} false alarms/yr</b> (missed Jan 8)` },
+              { mark: "✓", cls: "chk", html: `<b>Unseen full-year 2025 (365 days):</b> High Alert 24h had only <b>${fmt(sev25_24.false_alarms_per_year, 0, "en")} false alarm all year</b> (vs. ${fmt(wnd25_24.false_alarms_per_year, 0, "en")} wind-only); at 48h, half the false alarms (${fmt(sev25_48.false_alarms_per_year, 0, "en")} vs. ${fmt(wnd25_48.false_alarms_per_year, 0, "en")})` },
+              { mark: "✓", cls: "chk", html: `<b>Why it beats a simple wind rule:</b> combines <b>2 weather models (GFS + ICON) + prior wet soil</b> (trees topple 2–5× more easily in saturated ground)` }
+            ]
+          },
+          {
+            cls: "limit", pillCls: "amber",
+            pill: "Honest limits · No hype",
+            title: "2. What weather forecasts CANNOT catch 24h ahead",
+            num: `${sevHi26.fn_days}/${nElev}`,
+            numLbl: "elevated outage days in 2026 did not trigger High Alert 24h ahead",
+            bullets: [
+              { mark: "•", cls: "note-mark", html: `<b>Clear-sky failures (${nNonWx} of ${nElev}):</b> e.g., <b>Mar 17, 2026 (238k homes, 0% weather)</b> — non-weather grid/third-party fault` },
+              { mark: "•", cls: "note-mark", html: `<b>Localized microbursts:</b> 2–5 km summer downbursts (e.g., Jan 27, 2026) fall below 25 km global weather grids and need 1–3h Doppler radar` },
+              { mark: "•", cls: "note-mark", html: `<b>Real-world value (R$ 0 sensors):</b> gives Defesa Civil, hospitals, and tree crews 24–48h to stage for major fronts — does not replace Enel grid maintenance` }
+            ]
+          }
+        ];
+      },
+      rankTitle: "Where power fails most in Santo André (real ANEEL data 2018–2026)",
+      rankSub: "Actual average unplanned hours without power per home/year (2024–2025, including critical storm days Enel excludes from regulatory KPIs).",
+      fltCore5: "5 core areas (≥75% SA)",
+      fltAll10: "All 10 areas",
+      tagCore: "Santo André",
+      tagExcl: "100% Santo André",
+      tagBorder: (pct) => `${fmt(pct, 0, "en")}% in SA`,
+      barUnit: "h/yr per home",
+      wxShare: (pct) => `${fmt(pct, 0, "en")}% wind/trees`,
+      restoreTxt: (med, p90) => `Median fix: <b>${fmt(med, 1, "en")}h</b><br>Worst 10%: <b>>${fmt(p90, 0, "en")}h</b>`,
+      rankNote: "<b>Immediate action for City Hall & Defesa Civil:</b> <b>61%–75%</b> of lost hours in Santo André's 5 core clusters come from wind and trees (with worst-10% repairs exceeding <b>20 hours</b>). <b>Utinga, Vitória, and Rio Grande (Paranapiacaba)</b> top the list for proactive tree pruning and Enel SP oversight.",
+      techSummary: "View full technical audit (methodology, 2025 vs 2026 benchmarks, all 22 bad days & caveats)",
+      techCaveat: "<b>Full methodological notes & caveats (v0.1):</b> (1) <b>ANEEL 2025 duplication bug:</b> ANEEL's national <code>2025.parquet</code> duplicates every row exactly 2.00× (66,492 raw → 33,245 unique in Santo André), fixed deterministically; 2017 contains 0 Enel SP rows. (2) <b>Geography hygiene:</b> strictly filtered to <code>IBGE 3547809</code> (excluding Santo André/PB <code>2513851</code> and 24-city mega-cluster <code>3549</code>). (3) <b>2026 sample size disclosure:</b> ANEEL 2026 currently ends 2026-10-31 (304 days, missing Nov–Dec storm season), yielding only <b>n=1</b> IEEE 1366 <code>2.5-beta</code> MED day (<code>T_MED = 13.28 min/day</code> locked on 2020–2025). We therefore report both full-year unseen <b>2025 (365 days, 8 MED days / 4 episodes)</b> and all <b>22 elevated days (≥15k CHI)</b> in 2026. (4) <b>Zero leakage:</b> all features use strictly <code>previous-runs-api</code> (GFS + ICON issued 24h/48h prior) and ERA5 soil moisture lagged ≤ D−L. On 2025 forward-chain, Platt probabilities calibrated on 1 year (2024) degraded Brier (0.0212 vs 0.0159) despite improving PR-AUC (0.503 vs 0.455) and slashing false alarms.",
+      tbl1Title: "Out-of-sample benchmarks — unseen 2026 (304d, Jan–Oct) & unseen full-year 2025 (365d)",
+      tbl1Hdr: ["Split / Target", "Model", "PR-AUC", "ROC", "Brier", "High Alert (TP/FN · FA/yr)", "Watch (TP/FN · FA/yr)"],
+      tbl2Title: "Named post-mortem of all 22 elevated disruption days in 2026 (≥15,000 CHI, core5)",
+      tbl2Hdr: ["Date", "Homes", "CHI", "Dominant Cause", "% Wx", "GFS/ICON 24h", "CAPE / Soil", "Model (H/W)", "Wind (H/W)"],
+      footerL: "Apache-2.0 · ANEEL Open Data (2018–2026) · Open-Meteo (GFS, ICON, ERA5) · Enel SP",
+      footerR: "Tokens4Humanity #1 · Santo André, SP (IBGE 3547809)"
+    }
+  };
+
+  function render() {
+    const T = COPY[lang];
+    const s = B.summary;
+    document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+    $("btnPt").classList.toggle("active", lang === "pt");
+    $("btnEn").classList.toggle("active", lang === "en");
+
+    $("brand").textContent = T.brand;
+    $("heroTitle").textContent = T.heroTitle;
+    $("heroLead").textContent = T.heroLead;
+
+    // Live 48h Risk Strip (real live fetch online, or real dated snapshot offline — never placeholder!)
+    $("liveTitle").textContent = T.liveTitle;
+    const fcActive = liveState || B.forecast_snapshot;
+    $("liveMeta").textContent = liveState
+      ? T.liveMetaLive(liveState.updated)
+      : (B.forecast_snapshot ? T.liveMetaSnap(B.forecast_snapshot.issued_brt) : T.liveMetaOffline);
+    const enel = T.enelBox(B.enel_live_snapshot);
+    let box1, box2;
+    if (fcActive) {
+      box1 = { cls: `risk-${fcActive.d1.tier}`, lbl: `${lang === "pt" ? "Amanhã" : "Tomorrow"} (${fcActive.d1.date})`, val: T.riskWords[fcActive.d1.tier], sub: T.liveDaySub(fcActive.d1) };
+      box2 = { cls: `risk-${fcActive.d2.tier}`, lbl: `${lang === "pt" ? "+48 horas" : "+48 hours"} (${fcActive.d2.date})`, val: T.riskWords[fcActive.d2.tier], sub: T.liveDaySub(fcActive.d2) };
+    } else {
+      box1 = { cls: "", ...T.liveFallbackD1 };
+      box2 = { cls: "", ...T.liveFallbackD2 };
+    }
+    $("liveGrid").innerHTML = `
+      <div class="live-box ${box1.cls}"><div class="lb-lbl">${box1.lbl}</div><div class="lb-val">${box1.val}</div><div class="lb-sub">${box1.sub}</div></div>
+      <div class="live-box ${box2.cls}"><div class="lb-lbl">${box2.lbl}</div><div class="lb-val">${box2.val}</div><div class="lb-sub">${box2.sub}</div></div>
+      <div class="live-box"><div class="lb-lbl">${enel.lbl}</div><div class="lb-val">${enel.val}</div><div class="lb-sub">${enel.sub}</div></div>`;
+
+    // 2 Simple Proof Cards
+    $("proofGrid").innerHTML = T.proofCards(s).map(c => `
+      <div class="opt-card ${c.cls}">
+        <span class="pill ${c.pillCls}">${c.pill}</span>
+        <h2>${c.title}</h2>
+        <div class="hero-num-row">
+          <span class="hero-num">${c.num}</span>
+          <span class="hero-num-lbl">${c.numLbl}</span>
+        </div>
+        <ul class="opt-bullets">
+          ${c.bullets.map(b => `<li><span class="${b.cls}">${b.mark}</span><span>${b.html}</span></li>`).join("")}
+        </ul>
+      </div>`).join("");
+
+    // Cluster Accountability Map
+    $("rankTitle").textContent = T.rankTitle;
+    $("rankSub").textContent = T.rankSub;
+    $("fltCore5").textContent = T.fltCore5;
+    $("fltAll10").textContent = T.fltAll10;
+    $("fltCore5").classList.toggle("active", !showAll10);
+    $("fltAll10").classList.toggle("active", showAll10);
+
+    const list = showAll10 ? B.clusters : B.clusters.filter(c => c.is_core5);
+    const maxSa = Math.max(...list.map(c => c.recent_2024_2025_saidi_hours_per_cust), 1);
+    $("rankRows").innerHTML = list.map((c, idx) => {
+      const pctW = Math.min(100, (c.recent_2024_2025_saidi_hours_per_cust / maxSa) * 100);
+      const tag = c.is_exclusive_sa
+        ? `<span class="rk-tag">${T.tagExcl}</span>`
+        : c.is_core5
+          ? `<span class="rk-tag">${T.tagBorder(c.sa_2026_row_share_pct)}</span>`
+          : `<span class="rk-tag border">${T.tagBorder(c.sa_2026_row_share_pct)}</span>`;
+      const nb = lang === "pt" ? c.neighborhoods_pt : c.neighborhoods_en;
+      const barCls = c.recent_2024_2025_saidi_hours_per_cust >= 18 ? "high" : "";
+      return `<div class="rank-row">
+        <div>
+          <div class="rk-name">#${idx + 1} ${c.cluster_name} ${tag}</div>
+          <div class="rk-sub">${nb}</div>
+        </div>
+        <div>
+          <div class="bar-meta">
+            <span class="bar-val">${fmt(c.recent_2024_2025_saidi_hours_per_cust, 1, lang)} ${T.barUnit}</span>
+            <span class="bar-wx">${T.wxShare(c.weather_tree_chi_share_pct)}</span>
+          </div>
+          <div class="track"><div class="fill ${barCls}" style="width:${pctW.toFixed(1)}%"></div></div>
+        </div>
+        <div class="rk-right">${T.restoreTxt(c.median_restore_hours, c.p90_restore_hours)}</div>
+      </div>`;
+    }).join("");
+    $("rankNote").innerHTML = T.rankNote;
+
+    // Collapsed Technical Audit Drawer
+    $("techSummary").textContent = T.techSummary;
+    const benchRows = [];
+    const addBench = (splitLbl, modelLbl, m) => {
+      const hi = m.operating_tiers.high_alert_10yr;
+      const wa = m.operating_tiers.watch_alert_25yr;
+      benchRows.push(`<tr>
+        <td>${splitLbl}</td><td>${modelLbl}</td>
+        <td>${fmt(m.pr_auc, 3, lang)}</td><td>${fmt(m.roc_auc, 3, lang)}</td><td>${fmt(m.brier, 4, lang)}</td>
+        <td>${hi.tp_days}/${hi.fn_days} · ${fmt(hi.false_alarms_per_year, 1, lang)}</td>
+        <td>${wa.tp_days}/${wa.fn_days} · ${fmt(wa.false_alarms_per_year, 1, lang)}</td>
+      </tr>`);
+    };
+    addBench("2025 Full (365d, 8 MED) · 24h", "BASE_WIND", s.forward_chain_2024_to_2025.med_24h.BASE_WIND);
+    addBench("2025 Full (365d, 8 MED) · 24h", "MODEL_SEVERITY", s.forward_chain_2024_to_2025.med_24h.MODEL_SEVERITY);
+    addBench("2025 Full (365d, 8 MED) · 48h", "BASE_WIND", s.forward_chain_2024_to_2025.med_48h.BASE_WIND);
+    addBench("2025 Full (365d, 8 MED) · 48h", "MODEL_SEVERITY", s.forward_chain_2024_to_2025.med_48h.MODEL_SEVERITY);
+    for (const [ek, elbl] of [["med_24h", "2026 (304d, 1 MED) · 24h"], ["med_48h", "2026 (304d, 1 MED) · 48h"], ["elev_24h", "2026 (304d, 22 Elev) · 24h"], ["elev_48h", "2026 (304d, 22 Elev) · 48h"]]) {
+      for (const mk of ["BASE_WIND", "MODEL_SEVERITY", "MODEL_LOGREG", "MODEL_HGB"]) {
+        addBench(elbl, mk, s.experiments[ek].test_2026[mk]);
+      }
+    }
+
+    const evRows = (s.elevated_events_2026_postmortem || []).map(ev => `<tr>
+      <td>${ev.date}${ev.is_med_core5 ? " ★" : ""}</td>
+      <td>${ev.core5_affected_uc.toLocaleString(lang === "pt" ? "pt-BR" : "en-US")}</td>
+      <td>${Math.round(ev.core5_chi).toLocaleString(lang === "pt" ? "pt-BR" : "en-US")}</td>
+      <td>${ev.dominant_cause}</td>
+      <td>${fmt(ev.weather_chi_share_pct, 0, lang)}%</td>
+      <td>${fmt(ev.gfs_24h_gust_kmh, 1, lang)} / ${fmt(ev.icon_24h_gust_kmh, 1, lang)}</td>
+      <td>${Math.round(ev.gfs_24h_cape)} / ${fmt(ev.soil_lag1, 2, lang)}</td>
+      <td>${ev.caught_24h_high ? "YES" : "no"} / ${ev.caught_24h_watch ? "YES" : "no"}</td>
+      <td>${ev.wind_baseline_24h_high ? "YES" : "no"} / ${ev.wind_baseline_24h_watch ? "YES" : "no"}</td>
+    </tr>`).join("");
+
+    $("techBody").innerHTML = `
+      <div class="tech-caveat">${T.techCaveat}</div>
+      <h3>${T.tbl1Title}</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr>${T.tbl1Hdr.map(h => `<th>${h}</th>`).join("")}</tr></thead>
+        <tbody>${benchRows.join("")}</tbody>
+      </table></div>
+      <h3>${T.tbl2Title}</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr>${T.tbl2Hdr.map(h => `<th>${h}</th>`).join("")}</tr></thead>
+        <tbody>${evRows}</tbody>
+      </table></div>`;
+
+    $("footer").innerHTML = `<span>${T.footerL}</span><span>${T.footerR}</span>`;
+  }
+
+  $("btnPt").onclick = () => { lang = "pt"; render(); };
+  $("btnEn").onclick = () => { lang = "en"; render(); };
+  $("fltCore5").onclick = () => { showAll10 = false; render(); };
+  $("fltAll10").onclick = () => { showAll10 = true; render(); };
+
+  render();
+  tryFetchLiveForecast();
+})();
+</script>
+</body>
+</html>
