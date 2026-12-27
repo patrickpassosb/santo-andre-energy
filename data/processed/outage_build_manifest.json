@@ -1,5 +1,5 @@
 {
-  "built_at_utc": "2026-12-27T21:10:37.910288+00:00",
+  "built_at_utc": "2026-12-27T21:58:23.864385+00:00",
   "santo_andre_ibge": "3547809",
   "enel_sp_cnpj": "61695227000193",
   "excluded_mega_clusters": [
@@ -35,7 +35,7 @@
       "year": 2018,
       "schema": "aneel_v1_2018_2025",
       "raw_unplanned_rows": 17094,
-      "dedup_rows": 17092,
+      "dedup_rows": 17094,
       "dedup_ratio": 1.0,
       "negative_duration_rows_clamped": 0,
       "expurgo_extreme_rows_retained": 1147,
@@ -46,7 +46,7 @@
       "year": 2019,
       "schema": "aneel_v1_2018_2025",
       "raw_unplanned_rows": 15651,
-      "dedup_rows": 15650,
+      "dedup_rows": 15651,
       "dedup_ratio": 1.0,
       "negative_duration_rows_clamped": 0,
       "expurgo_extreme_rows_retained": 842,
@@ -101,7 +101,7 @@
       "year": 2024,
       "schema": "aneel_v1_2018_2025",
       "raw_unplanned_rows": 28816,
-      "dedup_rows": 28812,
+      "dedup_rows": 28816,
       "dedup_ratio": 1.0,
       "negative_duration_rows_clamped": 0,
       "expurgo_extreme_rows_retained": 3714,
@@ -112,10 +112,10 @@
       "year": 2025,
       "schema": "aneel_v1_2018_2025",
       "raw_unplanned_rows": 66492,
-      "dedup_rows": 33245,
+      "dedup_rows": 33246,
       "dedup_ratio": 2.0,
       "negative_duration_rows_clamped": 0,
-      "expurgo_extreme_rows_retained": 4286,
+      "expurgo_extreme_rows_retained": 4287,
       "min_date": "2025-01-01",
       "max_date": "2025-12-31"
     },
@@ -131,5 +131,5 @@
       "max_date": "2026-10-31"
     }
   ],
-  "official_enel_sp_2026_emergencies": 6
+  "official_enel_sp_2026_emergencies": 7
 }

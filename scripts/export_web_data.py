@@ -3,7 +3,8 @@
 Export compact, deterministic JSON bundle into web/data.js so web/index.html works
 offline via file:// and on static GitHub Pages with zero backend or runtime CDN deps.
 Also captures a real, dated 24h/48h Open-Meteo forecast snapshot scored by the exact
-frozen MODEL_SEVERITY weights so offline viewing never displays placeholder risk labels.
+frozen v0.2 MODEL_SEVERITY weights (GFS + ICON + CAPE + completed-day 14d API, zero
+soil-moisture distribution shift and zero intra-day "today" leakage).
 """
 from __future__ import annotations
 
@@ -11,15 +12,13 @@ import json
 import math
 import sys
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import numpy as np
-
-from src.config import DATA_PROC, RESULTS_DIR, SANTO_ANDRE_LAT, SANTO_ANDRE_LON, SANTO_ANDRE_TZ, WEB_DIR
+from src.config import API_DECAY, DATA_PROC, RESULTS_DIR, SANTO_ANDRE_LAT, SANTO_ANDRE_LON, SANTO_ANDRE_TZ, WEB_DIR
 
 
 def score_model(model: dict, fmap: dict[str, float | None]) -> dict:
@@ -30,7 +29,8 @@ def score_model(model: dict, fmap: dict[str, float | None]) -> dict:
             v = float(model["train_medians"][i])
         z = (float(v) - float(model["scaler_mean"][i])) / float(model["scaler_scale"][i])
         raw += z * float(model["ridge_coef"][i])
-    prob = 1.0 / (1.0 + math.exp(-(float(model["platt_coef"]) * raw + float(model["platt_intercept"]))))
+    z_platt = (raw - float(model["platt_scaler_mean"])) / float(model["platt_scaler_scale"])
+    prob = 1.0 / (1.0 + math.exp(-(float(model["platt_coef"]) * z_platt + float(model["platt_intercept"]))))
     tier = "low"
     if raw >= float(model["cutoffs"]["high_alert_10yr"]):
         tier = "high"
@@ -43,10 +43,10 @@ def fetch_dated_live_snapshot(live_models: dict) -> dict | None:
     try:
         base = (
             f"https://api.open-meteo.com/v1/forecast?latitude={SANTO_ANDRE_LAT}&longitude={SANTO_ANDRE_LON}"
-            f"&timezone={SANTO_ANDRE_TZ}&past_days=8&forecast_days=4"
+            f"&timezone={SANTO_ANDRE_TZ}&past_days=18&forecast_days=4"
         )
         gfs = json.loads(urllib.request.urlopen(
-            base + "&models=gfs_seamless&hourly=wind_gusts_10m,precipitation,temperature_2m,cape,soil_moisture_0_to_10cm,soil_moisture_10_to_40cm",
+            base + "&models=gfs_seamless&hourly=wind_gusts_10m,precipitation,temperature_2m,cape",
             timeout=20,
         ).read().decode("utf-8"))["hourly"]
         icon = json.loads(urllib.request.urlopen(
@@ -57,13 +57,11 @@ def fetch_dated_live_snapshot(live_models: dict) -> dict | None:
         by_date: dict[str, dict[str, list]] = {}
         for i, ts in enumerate(gfs["time"]):
             d = ts[:10]
-            slot = by_date.setdefault(d, {"gGust": [], "gPr": [], "gT": [], "gCape": [], "soil0": [], "soil7": [], "iGust": [], "iPr": []})
+            slot = by_date.setdefault(d, {"gGust": [], "gPr": [], "gT": [], "gCape": [], "iGust": [], "iPr": []})
             slot["gGust"].append(gfs["wind_gusts_10m"][i])
             slot["gPr"].append(gfs["precipitation"][i])
             slot["gT"].append(gfs["temperature_2m"][i])
             slot["gCape"].append(gfs["cape"][i] if "cape" in gfs else None)
-            slot["soil0"].append(gfs["soil_moisture_0_to_10cm"][i] if "soil_moisture_0_to_10cm" in gfs else None)
-            slot["soil7"].append(gfs["soil_moisture_10_to_40cm"][i] if "soil_moisture_10_to_40cm" in gfs else None)
         for i, ts in enumerate(icon["time"]):
             d = ts[:10]
             if d in by_date:
@@ -76,7 +74,9 @@ def fetch_dated_live_snapshot(live_models: dict) -> dict | None:
         if today_str not in dates:
             return None
         t_idx = dates.index(today_str)
-        if t_idx < 7 or t_idx + 2 >= len(dates):
+        # Need strictly completed calendar days <= yesterday (t_idx - 1), at least 14 days deep
+        lag_end = t_idx - 1
+        if lag_end < 13 or t_idx + 2 >= len(dates):
             return None
 
         def amax(xs):
@@ -87,21 +87,21 @@ def fetch_dated_live_snapshot(live_models: dict) -> dict | None:
             v = [x for x in xs if x is not None]
             return float(sum(v)) if v else None
 
-        def amean(xs):
-            v = [x for x in xs if x is not None]
-            return float(np.mean(v)) if v else None
+        # Precompute strictly completed-day antecedent rainfall features (<= yesterday = todayIdx - 1)
+        # Mathematically identical for both lead=1 (D1 - 2 = T - 1) and lead=2 (D2 - 3 = T - 1)
+        daily_rain = [(asum(by_date[dates[lag_end - k]]["gPr"]) or 0.0) for k in range(14)]
+        rain3 = float(sum(daily_rain[:3]))
+        rain7 = float(sum(daily_rain[:7]))
+        rain14 = float(sum(daily_rain[:14]))
+        api14 = float(sum(daily_rain[k] * (API_DECAY ** k) for k in range(14)))
 
         def eval_day(lead: int) -> dict:
             d_str = dates[t_idx + lead]
             cur = by_date[d_str]
-            lag_d = by_date[dates[t_idx]]
-            rain3 = sum((asum(by_date[dates[t_idx - k]]["gPr"]) or 0.0) for k in range(3))
-            rain7 = sum((asum(by_date[dates[t_idx - k]]["gPr"]) or 0.0) for k in range(7))
             g_max, i_max = amax(cur["gGust"]), amax(cur["iGust"])
             ens_max = max(x for x in (g_max, i_max) if x is not None) if (g_max is not None or i_max is not None) else None
-            soil0, soil7 = amean(lag_d["soil0"]), amean(lag_d["soil7"])
             doy = datetime.strptime(d_str, "%Y-%m-%d").timetuple().tm_yday
-            tag, lag = f"day{lead}", f"lag{lead}"
+            tag, clag = f"day{lead}", f"clag{lead}"
             fmap = {
                 f"gfs_{tag}_gust_max": g_max,
                 f"icon_{tag}_gust_max": i_max,
@@ -113,11 +113,11 @@ def fetch_dated_live_snapshot(live_models: dict) -> dict | None:
                 f"ens_{tag}_precip_1h_max": max(amax(cur["gPr"]) or 0.0, amax(cur["iPr"]) or 0.0),
                 f"gfs_{tag}_cape_max": amax(cur["gCape"]),
                 f"gfs_{tag}_temp_max": amax(cur["gT"]),
-                f"era5_soil_0_7_{lag}": soil0,
-                f"era5_soil_7_28_{lag}": soil7,
-                f"era5_rain_3d_{lag}": rain3,
-                f"era5_rain_7d_{lag}": rain7,
-                f"gust_x_soil_{tag}": (ens_max * soil0) if (ens_max is not None and soil0 is not None) else None,
+                f"era5_rain_3d_{clag}": rain3,
+                f"era5_rain_7d_{clag}": rain7,
+                f"era5_rain_14d_{clag}": rain14,
+                f"era5_api_14d_{clag}": api14,
+                f"gust_x_api_{tag}": (ens_max * math.log1p(max(0.0, api14))) if ens_max is not None else None,
                 "sin_doy": math.sin(2.0 * math.pi * doy / 365.25),
                 "cos_doy": math.cos(2.0 * math.pi * doy / 365.25),
             }
@@ -127,11 +127,14 @@ def fetch_dated_live_snapshot(live_models: dict) -> dict | None:
                 "ensGust": round(ens_max, 1) if ens_max is not None else 0.0,
                 "rainSum": round(max(asum(cur["gPr"]) or 0.0, asum(cur["iPr"]) or 0.0), 1),
                 "rain7": round(rain7, 1),
+                "api14": round(api14, 1),
                 **sc,
             }
 
         return {
             "issued_brt": now_brt.strftime("%d/%m/%Y %H:%M"),
+            "antecedent_through": dates[lag_end],
+            "antecedent_source": "gfs_seamless_past_18d_completed_days",
             "d1": eval_day(1),
             "d2": eval_day(2),
         }

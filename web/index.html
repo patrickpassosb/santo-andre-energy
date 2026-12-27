@@ -4,10 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Santo André · Alerta de Apagões Enel SP (24h–48h)</title>
-<meta name="description" content="Previsão aberta de grandes apagões em Santo André (Enel SP) 24h a 48h antes da tempestade usando dados reais da ANEEL (2018–2026) e previsões meteorológicas públicas." />
+<meta name="description" content="Avaliação aberta e honesta de previsão de grandes apagões em Santo André (Enel SP) 24h a 48h antes da tempestade usando dados reais da ANEEL (2018–2026) e previsões meteorológicas públicas." />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Santo André · Previsão de Grandes Apagões (Enel SP) — 24h a 48h Antes" />
-<meta property="og:description" content="100% dados reais da ANEEL (2018–2026) + previsões GFS/ICON arquivadas. Mapa das áreas que mais ficam sem luz em Santo André e avaliação honesta em 2025 e 2026." />
+<meta property="og:description" content="100% dados reais da ANEEL (2018–2026) + previsões GFS/ICON arquivadas + ERA5 verdadeiro. Mapa das áreas que mais ficam sem luz em Santo André e avaliação honesta em 2025 e 2026." />
 <meta property="og:image" content="https://patrickpassosb.github.io/santo-andre-energy/docs/figures/web-desktop.png" />
 <style>
   :root {
@@ -39,7 +39,7 @@
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 920px; margin: 0 auto; padding: 20px 20px 48px; }
+  .wrap { max-width: 940px; margin: 0 auto; padding: 20px 20px 48px; }
 
   .topbar {
     display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px;
@@ -58,7 +58,7 @@
   /* Tight Hero */
   .hero { margin-bottom: 18px; }
   h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.15; letter-spacing: -0.03em; max-width: 30ch; }
-  .lead { margin: 0; font-size: 15.5px; color: var(--muted); max-width: 68ch; }
+  .lead { margin: 0; font-size: 15.5px; color: var(--muted); max-width: 72ch; }
 
   /* Live 48h Risk Strip */
   .live-card {
@@ -106,7 +106,7 @@
     color: var(--teal); font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0;
   }
   .opt-card.limit .hero-num { color: var(--amber); }
-  .hero-num-lbl { font-size: 13.5px; font-weight: 600; color: var(--muted); line-height: 1.3; }
+  .hero-num-lbl { font-size: 13.5px; font-weight: 600; color: var(--muted); line-height: 1.32; }
   .opt-bullets {
     margin: 4px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line-soft);
     list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; color: var(--ink);
@@ -134,7 +134,7 @@
     padding: 16px 18px; margin-bottom: 16px;
   }
   .rank-row {
-    display: grid; grid-template-columns: 230px 1fr 150px; gap: 14px; align-items: center;
+    display: grid; grid-template-columns: 245px 1fr 170px; gap: 14px; align-items: center;
     padding: 10px 4px; border-bottom: 1px solid var(--line-soft);
   }
   .rank-row:last-child { border-bottom: none; }
@@ -178,7 +178,7 @@
     padding: 10px 12px; color: #5c3704; font-size: 12.5px; line-height: 1.5; margin-bottom: 12px;
   }
   .tbl-wrap { overflow-x: auto; border: 1px solid var(--line-soft); border-radius: 8px; margin-top: 8px; }
-  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.2px; }
   th { background: var(--soft); text-align: left; padding: 7px 8px; font-size: 10px; text-transform: uppercase; white-space: nowrap; color: var(--ink); }
   td { padding: 6px 8px; border-top: 1px solid var(--line-soft); white-space: nowrap; font-family: var(--mono); color: var(--ink); }
   td:first-child { font-family: var(--sans); font-weight: 600; }
@@ -258,9 +258,28 @@
   if (!B) return;
 
   function fmt(val, dec, lang) {
-    const s = Math.abs(val).toFixed(dec);
+    if (val === null || val === undefined || Number.isNaN(Number(val))) return "—";
+    const num = Number(val);
+    const s = Math.abs(num).toFixed(dec);
     const out = lang === "pt" ? s.replace(".", ",") : s;
-    return val < 0 ? `−${out}` : out;
+    return num < 0 ? `−${out}` : out;
+  }
+
+  function fmtDateShort(iso, lang) {
+    if (!iso || iso.length < 10) return "—";
+    const [y, m, d] = iso.slice(0, 10).split("-");
+    const monthsEn = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return lang === "pt" ? `${d}/${m}` : `${monthsEn[Number(m) - 1]} ${Number(d)}`;
+  }
+
+  function fmtCI(ci, dec, lang) {
+    if (!ci || ci[0] === null || ci[1] === null) return "n<5";
+    return `[${fmt(ci[0], dec, lang)}, ${fmt(ci[1], dec, lang)}]`;
+  }
+
+  function fmtNumK(val, lang) {
+    const k = Number(val) / 1000.0;
+    return lang === "pt" ? `${fmt(k, 1, "pt")} mil` : `${fmt(k, 1, "en")}k`;
   }
 
   function initialLang() {
@@ -271,7 +290,7 @@
 
   let lang = initialLang();
   let showAll10 = false;
-  let liveState = null; // populated asynchronously on https/http via live Open-Meteo CORS API
+  let liveState = null;
   const $ = (id) => document.getElementById(id);
 
   function scoreLinearModel(model, featMap) {
@@ -283,7 +302,8 @@
       const z = (v - model.scaler_mean[i]) / model.scaler_scale[i];
       raw += z * model.ridge_coef[i];
     }
-    const prob = 1.0 / (1.0 + Math.exp(-(model.platt_coef * raw + model.platt_intercept)));
+    const zPlatt = (raw - model.platt_scaler_mean) / model.platt_scaler_scale;
+    const prob = 1.0 / (1.0 + Math.exp(-(model.platt_coef * zPlatt + model.platt_intercept)));
     let tier = "low";
     if (raw >= model.cutoffs.high_alert_10yr) tier = "high";
     else if (raw >= model.cutoffs.watch_alert_25yr) tier = "watch";
@@ -291,11 +311,11 @@
   }
 
   async function tryFetchLiveForecast() {
-    if (window.location.protocol === "file:") return; // deterministic offline mode for local screenshots
+    if (window.location.protocol === "file:") return;
     try {
-      const base = "https://api.open-meteo.com/v1/forecast?latitude=-23.6639&longitude=-46.5383&timezone=America/Sao_Paulo&past_days=8&forecast_days=4";
+      const base = "https://api.open-meteo.com/v1/forecast?latitude=-23.6639&longitude=-46.5383&timezone=America/Sao_Paulo&past_days=18&forecast_days=4";
       const [gfsRes, iconRes] = await Promise.all([
-        fetch(base + "&models=gfs_seamless&hourly=wind_gusts_10m,precipitation,temperature_2m,cape,soil_moisture_0_to_10cm,soil_moisture_10_to_40cm"),
+        fetch(base + "&models=gfs_seamless&hourly=wind_gusts_10m,precipitation,temperature_2m,cape"),
         fetch(base + "&models=icon_seamless&hourly=wind_gusts_10m,precipitation,temperature_2m"),
       ]);
       if (!gfsRes.ok || !iconRes.ok) return;
@@ -305,13 +325,11 @@
       const byDate = {};
       for (let i = 0; i < gfs.time.length; i++) {
         const d = gfs.time[i].slice(0, 10);
-        if (!byDate[d]) byDate[d] = { gGust: [], gPr: [], gT: [], gCape: [], soil0: [], soil7: [], iGust: [], iPr: [] };
+        if (!byDate[d]) byDate[d] = { gGust: [], gPr: [], gT: [], gCape: [], iGust: [], iPr: [] };
         byDate[d].gGust.push(gfs.wind_gusts_10m[i]);
         byDate[d].gPr.push(gfs.precipitation[i]);
         byDate[d].gT.push(gfs.temperature_2m[i]);
         byDate[d].gCape.push(gfs.cape ? gfs.cape[i] : null);
-        byDate[d].soil0.push(gfs.soil_moisture_0_to_10cm ? gfs.soil_moisture_0_to_10cm[i] : null);
-        byDate[d].soil7.push(gfs.soil_moisture_10_to_40cm ? gfs.soil_moisture_10_to_40cm[i] : null);
       }
       for (let i = 0; i < icon.time.length; i++) {
         const d = icon.time[i].slice(0, 10);
@@ -322,26 +340,28 @@
       const dates = Object.keys(byDate).sort();
       const todayStr = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
       const todayIdx = dates.indexOf(todayStr);
-      if (todayIdx < 7 || todayIdx + 2 >= dates.length) return;
+      // Strictly completed calendar days <= yesterday (todayIdx - 1), zero intra-day forecast leakage
+      const lagEnd = todayIdx - 1;
+      if (lagEnd < 13 || todayIdx + 2 >= dates.length) return;
 
       const arrMax = (a) => { const v = a.filter(x => x !== null && x !== undefined); return v.length ? Math.max(...v) : null; };
       const arrSum = (a) => { const v = a.filter(x => x !== null && x !== undefined); return v.length ? v.reduce((p, c) => p + c, 0) : null; };
-      const arrMean = (a) => { const v = a.filter(x => x !== null && x !== undefined); return v.length ? v.reduce((p, c) => p + c, 0) / v.length : null; };
+
+      const dailyRain = Array.from({ length: 14 }, (_, k) => arrSum(byDate[dates[lagEnd - k]].gPr) || 0);
+      const rain3 = dailyRain.slice(0, 3).reduce((a, b) => a + b, 0);
+      const rain7 = dailyRain.slice(0, 7).reduce((a, b) => a + b, 0);
+      const rain14 = dailyRain.reduce((a, b) => a + b, 0);
+      const api14 = dailyRain.reduce((acc, r, k) => acc + r * Math.pow(0.85, k), 0);
 
       function evalDay(lead) {
         const dStr = dates[todayIdx + lead];
         const cur = byDate[dStr];
-        const lagIdx = todayIdx; // latest observed day (<= D - lead)
-        const lagD = byDate[dates[lagIdx]];
-        const rain3 = [0, 1, 2].reduce((acc, k) => acc + (arrSum(byDate[dates[lagIdx - k]].gPr) || 0), 0);
-        const rain7 = [0, 1, 2, 3, 4, 5, 6].reduce((acc, k) => acc + (arrSum(byDate[dates[lagIdx - k]].gPr) || 0), 0);
         const gMax = arrMax(cur.gGust), iMax = arrMax(cur.iGust);
         const ensMax = (gMax !== null && iMax !== null) ? Math.max(gMax, iMax) : (gMax ?? iMax);
-        const soil0 = arrMean(lagD.soil0), soil7 = arrMean(lagD.soil7);
         const dtObj = new Date(dStr + "T12:00:00Z");
         const startYr = new Date(Date.UTC(dtObj.getUTCFullYear(), 0, 0));
         const doy = Math.floor((dtObj - startYr) / 86400000);
-        const tag = `day${lead}`, lag = `lag${lead}`;
+        const tag = `day${lead}`, clag = `clag${lead}`;
         const fmap = {
           [`gfs_${tag}_gust_max`]: gMax,
           [`icon_${tag}_gust_max`]: iMax,
@@ -353,17 +373,17 @@
           [`ens_${tag}_precip_1h_max`]: Math.max(arrMax(cur.gPr) || 0, arrMax(cur.iPr) || 0),
           [`gfs_${tag}_cape_max`]: arrMax(cur.gCape),
           [`gfs_${tag}_temp_max`]: arrMax(cur.gT),
-          [`era5_soil_0_7_${lag}`]: soil0,
-          [`era5_soil_7_28_${lag}`]: soil7,
-          [`era5_rain_3d_${lag}`]: rain3,
-          [`era5_rain_7d_${lag}`]: rain7,
-          [`gust_x_soil_${tag}`]: (ensMax !== null && soil0 !== null) ? ensMax * soil0 : null,
+          [`era5_rain_3d_${clag}`]: rain3,
+          [`era5_rain_7d_${clag}`]: rain7,
+          [`era5_rain_14d_${clag}`]: rain14,
+          [`era5_api_14d_${clag}`]: api14,
+          [`gust_x_api_${tag}`]: ensMax !== null ? ensMax * Math.log1p(Math.max(0, api14)) : null,
           sin_doy: Math.sin(2 * Math.PI * doy / 365.25),
           cos_doy: Math.cos(2 * Math.PI * doy / 365.25),
         };
         const model = lead === 1 ? B.summary.live_browser_models.day1_24h : B.summary.live_browser_models.day2_48h;
         const sc = scoreLinearModel(model, fmap);
-        return { date: dStr, ensGust: ensMax, rainSum: Math.max(arrSum(cur.gPr) || 0, arrSum(cur.iPr) || 0), rain7, ...sc };
+        return { date: dStr, ensGust: ensMax, rainSum: Math.max(arrSum(cur.gPr) || 0, arrSum(cur.iPr) || 0), rain7, api14, ...sc };
       }
 
       liveState = { d1: evalDay(1), d2: evalDay(2), updated: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) };
@@ -371,47 +391,78 @@
     } catch (_) { /* keep clean snapshot fallback */ }
   }
 
+  function extractDynamicEvents(s) {
+    const post = s.elevated_events_2026_postmortem || [];
+    const caught24 = post.filter(e => e.caught_24h_high);
+    const caught48 = post.filter(e => e.caught_48h_high);
+    const medEv = post.find(e => e.is_med_core5);
+    const nonWx = post.filter(e => e.weather_chi_share_pct < 50);
+    const topNonWx = nonWx.slice().sort((a, b) => b.core5_chi - a.core5_chi)[0] || null;
+    const missedConv = post.filter(e => e.weather_chi_share_pct >= 50 && !e.caught_24h_high && e.gfs_24h_cape >= 1000 && e.gfs_24h_gust_kmh < 25)
+      .sort((a, b) => b.core5_chi - a.core5_chi)[0] || null;
+    return { caught24, caught48, medEv, nonWx, topNonWx, missedConv };
+  }
+
   const COPY = {
     pt: {
-      brand: "Santo André · Enel SP · Previsão de Apagões",
-      heroTitle: "Dá para prever grandes apagões em Santo André 24h a 48h antes da tempestade?",
-      heroLead: "Sim para temporais fortes — usando 100% dados reais da ANEEL (2018–2026) e previsões públicas (R$ 0 em sensores). Não prevê falhas em dia de sol nem rajadas muito locais.",
+      brand: "Santo André · Enel SP · Previsão de Apagões (v0.2)",
+      heroTitle: "Dá para prever grandes apagões em Santo André 24h a 48h antes?",
+      heroLead: "Para grandes frentes de vento, sim — usando 100% dados reais da ANEEL (2018–2026) e previsões públicas (R$ 0 em sensores). Com 2 anos de histórico, modelos combinados ainda não provam vantagem estatística sobre uma regra simples de vento — e clima não prevê falhas em dia seco nem rajadas locais.",
       liveTitle: "Status e Risco em Santo André (Próximas 48h)",
-      liveMetaLive: (t) => `Previsão ao vivo (GFS + ICON · atualizado ${t})`,
-      liveMetaSnap: (t) => `Previsão salva (GFS + ICON · emitida ${t} BRT · atualiza ao vivo online)`,
+      liveMetaLive: (t) => `Previsão ao vivo (GFS + ICON + API 14d · atualizado ${t})`,
+      liveMetaSnap: (t) => `Previsão salva (GFS + ICON + API 14d · emitida ${t} BRT · atualiza ao vivo online)`,
       liveMetaOffline: "Abra online para rodar a previsão ao vivo (Open-Meteo GFS + ICON)",
       riskWords: { low: "Risco Baixo", watch: "Atenção", high: "Alerta Alto" },
       liveFallbackD1: { lbl: "Amanhã (+24h)", val: "—", sub: "Previsão ao vivo indisponível offline" },
       liveFallbackD2: { lbl: "Depois de amanhã (+48h)", val: "—", sub: "Previsão ao vivo indisponível offline" },
-      enelBox: (snap) => ({
-        lbl: "Enel SP · Santo André (último registro)",
-        val: `${snap.customers_without_power.toLocaleString("pt-BR")} sem luz`,
-        sub: `${snap.pct_without_power}% de ${snap.active_customers.toLocaleString("pt-BR")} imóveis · ${snap.updated_brt}`
-      }),
-      liveDaySub: (d) => `Rajada prev. ${fmt(d.ensGust || 0, 0, "pt")} km/h · Chuva ${fmt(d.rainSum || 0, 0, "pt")} mm · Acum. 7d: ${fmt(d.rain7 || 0, 0, "pt")} mm`,
+      enelBox: (snap) => {
+        if (!snap || snap.status !== "ok" || typeof snap.customers_without_power !== "number") {
+          return { lbl: "Enel SP · Santo André", val: "Indisponível", sub: "Snapshot público da Enel não carregado nesta execução" };
+        }
+        return {
+          lbl: "Enel SP · Santo André (último registro)",
+          val: `${snap.customers_without_power.toLocaleString("pt-BR")} sem luz`,
+          sub: `${snap.pct_without_power}% de ${snap.active_customers.toLocaleString("pt-BR")} imóveis · ${snap.updated_brt}`
+        };
+      },
+      liveDaySub: (d) => `Rajada prev. ${fmt(d.ensGust || 0, 0, "pt")} km/h · Chuva ${fmt(d.rainSum || 0, 0, "pt")} mm · Índice chuva 14d: ${fmt(d.api14 ?? d.rain7 ?? 0, 0, "pt")} mm`,
       proofCards: (s) => {
         const fc25 = s.forward_chain_2024_to_2025;
-        const m26 = s.experiments.med_24h.test_2026;
         const e26 = s.experiments.elev_24h.test_2026;
+        const e48 = s.experiments.elev_48h.test_2026;
+        const ise = s.ise_2026_audit;
+        const dyn = extractDynamicEvents(s);
         const nElev = s.panel_counts.test_2026_elev_core5_days;
         const nNonWx = s.panel_counts.test_2026_elev_non_weather;
         const sevHi26 = e26.MODEL_SEVERITY.operating_tiers.high_alert_10yr;
-        const wndHi26 = e26.BASE_WIND.operating_tiers.high_alert_10yr;
-        const sev25_24 = fc25.med_24h.MODEL_SEVERITY.operating_tiers.high_alert_10yr;
-        const wnd25_24 = fc25.med_24h.BASE_WIND.operating_tiers.high_alert_10yr;
-        const sev25_48 = fc25.med_48h.MODEL_SEVERITY.operating_tiers.high_alert_10yr;
-        const wnd25_48 = fc25.med_48h.BASE_WIND.operating_tiers.high_alert_10yr;
+        const lrTop10_24 = e26.MODEL_LOGREG.matched_budget_tiers.top_10_per_year;
+        const lrTop10_48 = e48.MODEL_LOGREG.matched_budget_tiers.top_10_per_year;
+        const wndTop10_24 = e26.BASE_WIND.matched_budget_tiers.top_10_per_year;
+        const sev25 = fc25.med_24h.MODEL_SEVERITY;
+        const wnd25 = fc25.med_24h.BASE_WIND;
+        const onlySevEv = dyn.caught24.find(e => !e.wind_baseline_24h_high);
+        const onlySevHintPt = onlySevEv ? ` (ex.: ${fmtDateShort(onlySevEv.date, "pt")})` : "";
+        const caughtList = dyn.caught24.map(e => `<b>${fmtDateShort(e.date, "pt")}</b> (${fmtNumK(e.core5_chi, "pt")} CHI)`).join(" e ");
+        const medTxt = dyn.medEv
+          ? `o único dia crítico MED (<b>${fmtDateShort(dyn.medEv.date, "pt")}</b>, ${fmtNumK(dyn.medEv.core5_chi, "pt")} CHI) disparou <b>Alerta Alto 48h</b> e <b>Atenção 24h</b>`
+          : "";
+        const topNonWxTxt = dyn.topNonWx
+          ? `ex.: <b>${fmtDateShort(dyn.topNonWx.date, "pt")}/2026</b> (${fmtNumK(dyn.topNonWx.core5_chi, "pt")} CHI, ${fmtNumK(dyn.topNonWx.core5_customer_interruptions, "pt")} interrupções a imóveis, ${fmt(dyn.topNonWx.weather_chi_share_pct, 0, "pt")}% clima — falha externa de transmissão)`
+          : "";
+        const convTxt = dyn.missedConv
+          ? `ex.: <b>${fmtDateShort(dyn.missedConv.date, "pt")}/2026</b> (CAPE ${Math.round(dyn.missedConv.gfs_24h_cape)}, rajada GFS só ${fmt(dyn.missedConv.gfs_24h_gust_kmh, 0, "pt")} km/h)`
+          : "temporais de 2–5 km abaixo da grade global de 13–25 km";
         return [
           {
             cls: "primary", pillCls: "solid",
             pill: "100% dados reais · 24h a 48h antes",
-            title: "1. Pega grandes temporais com muito menos alarmes falsos",
-            num: `${sevHi26.tp_days}/4`,
-            numLbl: "emergências oficiais da ANEEL que atingiram Santo André em 2026 pegas 24h antes (vs. 1/4 só olhando vento)",
+            title: "1. Pega frentes fortes — mas ganho sobre vento puro ainda não é conclusivo",
+            num: `${ise.sev_24h_high_caught_of_elev_ise}/${ise.ise_events_hitting_core5_15k}`,
+            numLbl: `emergências oficiais ANEEL 2026 (≥15 mil CHI em SA) pegas no Alerta Alto 24h (vs. ${ise.wind_24h_high_caught_of_elev_ise}/${ise.ise_events_hitting_core5_15k} só vento GFS; ${ise.sev_24h_watch_caught_of_elev_ise}/${ise.ise_events_hitting_core5_15k} em Atenção)`,
             bullets: [
-              { mark: "✓", cls: "chk", html: `<b>2026 (Jan–Out, fora do treino):</b> pegou <b>19/01 (26 mil casas)</b>, <b>01/09 (19 mil)</b> e <b>11/09 (51 mil)</b> no Alerta Alto com apenas <b>${fmt(sevHi26.false_alarms_per_year, 0, "pt")} alarmes falsos/ano</b> (perdeu 08/01)` },
-              { mark: "✓", cls: "chk", html: `<b>2025 inteiro (365 dias fora do treino):</b> no Alerta Alto 24h teve só <b>${fmt(sev25_24.false_alarms_per_year, 0, "pt")} alarme falso no ano</b> (vs. ${fmt(wnd25_24.false_alarms_per_year, 0, "pt")} da regra só de vento); em 48h, metade dos falsos (${fmt(sev25_48.false_alarms_per_year, 0, "pt")} vs. ${fmt(wnd25_48.false_alarms_per_year, 0, "pt")})` },
-              { mark: "✓", cls: "chk", html: `<b>Por que funciona melhor:</b> combina <b>2 previsões (GFS + ICON) + solo molhado dos dias anteriores</b> (árvores caem 2–5× mais fácil em solo encharcado)` }
+              { mark: "✓", cls: "chk", html: `<b>2026 (Jan–Out, fora do treino):</b> 24h Alerta Alto pegou ${caughtList} (${fmt(sevHi26.false_alarms_per_year, 1, "pt")} FA/ano); ${medTxt}. Com orçamento igual (Top-10/ano), Regressão Logística chegou a <b>${lrTop10_24.tp_days}/${nElev}</b> em 24h e <b>${lrTop10_48.tp_days}/${nElev}</b> em 48h (vs. ${wndTop10_24.tp_days}/${nElev} só vento)` },
+              { mark: "✓", cls: "chk", html: `<b>2025 completo (365d, 8 MED / 4 episódios):</b> ROC subiu de <b>${fmt(wnd25.roc_auc, 2, "pt")} → ${fmt(sev25.roc_auc, 2, "pt")}</b> e PR-AUC de ${fmt(wnd25.pr_auc, 3, "pt")} → ${fmt(sev25.pr_auc, 3, "pt")}, mas no orçamento <b>Top-10/ano empataram (${sev25.matched_budget_tiers.top_10_per_year.tp_days}/8 dias · 2/4 episódios)</b> — todos os ICs 95% de ΔPR-AUC cruzam zero` },
+              { mark: "✓", cls: "chk", html: `<b>Conclusão prática (R$ 0):</b> até uma regra simples de vento (GFS ≥ 51 km/h) já captura o grosso do sinal de grandes frentes; somar ICON + CAPE + chuva prévia ajuda em casos limítrofes${onlySevHintPt}` }
             ]
           },
           {
@@ -419,114 +470,144 @@
             pill: "Limites honestos · Sem milagre",
             title: "2. O que previsão do tempo NÃO consegue avisar 24h antes",
             num: `${sevHi26.fn_days}/${nElev}`,
-            numLbl: "dias ruins em 2026 não dispararam Alerta Alto 24h antes",
+            numLbl: `dias elevados em 2026 (≥15 mil CHI) sem Alerta Alto 24h (${ise.sev_24h_high_caught_of_all_ise}/${ise.total_ise_events_2026_jan_oct} em todas as ${ise.total_ise_events_2026_jan_oct} emergências ISE)`,
             bullets: [
-              { mark: "•", cls: "note-mark", html: `<b>Apagões sem chuva (${nNonWx} de ${nElev}):</b> ex.: <b>17/03/2026 (238 mil casas, 0% clima)</b> — falha de rede/terceiros em dia seco` },
-              { mark: "•", cls: "note-mark", html: `<b>Pancadas muito locais (microexplosões):</b> temporais de 2–5 km (ex.: 27/01/2026) exigem radar 1–3h antes, não previsão global de 24h` },
-              { mark: "•", cls: "note-mark", html: `<b>Uso prático (R$ 0 em sensores):</b> serve para Defesa Civil, hospitais e equipes de poda se prepararem antes de frentes frias fortes — não substitui manutenção da Enel` }
+              { mark: "•", cls: "note-mark", html: `<b>Apagões sem chuva (${nNonWx} de ${nElev}):</b> ${topNonWxTxt} — 0% previsível por meteorologia` },
+              { mark: "•", cls: "note-mark", html: `<b>Pancadas muito locais (microexplosões):</b> células de 2–5 km (${convTxt}) ficam abaixo da grade global de 13–25 km e exigem radar Doppler 1–3h antes` },
+              { mark: "•", cls: "note-mark", html: `<b>Uso real para a Prefeitura:</b> prepara Defesa Civil, hospitais e poda preventiva antes de frentes frias fortes — não substitui manutenção da rede pela Enel SP` }
             ]
           }
         ];
       },
       rankTitle: "Onde mais falta luz em Santo André (dados reais ANEEL 2018–2026)",
-      rankSub: "Média real de horas sem energia por imóvel/ano (2024–2025, incluindo dias críticos que a Enel expurga da meta).",
+      rankSub: "Média real de horas sem energia por imóvel/ano (2024–2025, incluindo emergências que a Enel expurga da meta). À direita: duração média por imóvel afetado (CAIDI) e 10% piores chamados individuais.",
       fltCore5: "5 áreas principais (≥75% SA)",
       fltAll10: "Todas as 10 áreas",
-      tagCore: "Santo André",
-      tagExcl: "100% Santo André",
-      tagBorder: (pct) => `${fmt(pct, 0, "pt")}% em SA`,
+      tagExcl: "100% SA",
+      tagShare: (rowP, chiP) => `${fmt(rowP, 0, "pt")}% reg · ${fmt(chiP, 0, "pt")}% CHI SA`,
       barUnit: "h/ano por imóvel",
       wxShare: (pct) => `${fmt(pct, 0, "pt")}% clima/árvores`,
-      restoreTxt: (med, p90) => `Conserto mediano: <b>${fmt(med, 1, "pt")}h</b><br>10% piores: <b>>${fmt(p90, 0, "pt")}h</b>`,
-      rankNote: "<b>Ação direta para a Prefeitura e Defesa Civil:</b> De <b>61% a 75%</b> das horas sem luz nas 5 áreas centrais de Santo André vêm de vento e árvores (e 10% dos apagões passam de <b>20 horas</b>). <b>Utinga, Vitória e Rio Grande (Paranapiacaba)</b> lideram — mapa pronto para priorizar poda preventiva e cobrar a Enel SP.",
-      techSummary: "Ver auditoria técnica completa (metodologia, 2025 vs 2026, todos os 22 dias ruins e limitações)",
-      techCaveat: "<b>Notas metodológicas e limitações (v0.1):</b> (1) <b>ANEEL 2025 duplicado:</b> o arquivo nacional <code>2025.parquet</code> da ANEEL tem duplicação exata de 2,00× em todas as linhas (66.492 brutas → 33.245 únicas em Santo André), corrigida deterministicamente; 2017 não possui registros da Enel SP. (2) <b>Higiene geográfica:</b> filtramos estritamente <code>IBGE 3547809</code> (excluindo Santo André/PB <code>2513851</code> e o conjunto mega <code>3549</code> de 24 cidades). (3) <b>Poder estatístico em 2026:</b> o arquivo ANEEL 2026 vai até 31/10/2026 (304 dias, sem nov–dez), tendo apenas <b>n=1</b> dia acima do corte IEEE 1366 <code>2,5-beta</code> (<code>T_MED = 13,28 min/dia</code>, fixado em 2020–2025). Por isso reportamos também o ano completo inédito de <b>2025 (365 dias, 8 dias MED / 4 episódios)</b> e os <b>22 dias elevados (≥15 mil CHI)</b> de 2026. (4) <b>Zero vazamento:</b> todas as variáveis usam estritamente <code>previous-runs-api</code> (GFS + ICON emitidos 24h/48h antes) e umidade do solo ERA5 defasada ≤ D−L. Em 2025, a calibração Platt treinada só em 2024 piorou o Brier (0,0212 vs 0,0159) mesmo elevando PR-AUC (0,503 vs 0,455) e cortando falsos alarmes.",
-      tbl1Title: "Benchmarks fora da amostra — 2026 (304 dias, Jan–Out) e 2025 completo (365 dias)",
-      tbl1Hdr: ["Teste", "Modelo", "PR-AUC", "ROC", "Brier", "Alerta Alto (TP/FN · FA/ano)", "Atenção (TP/FN · FA/ano)"],
-      tbl2Title: "Auditoria de todos os 22 dias elevados em 2026 (≥15.000 CHI nas 5 áreas centrais)",
-      tbl2Hdr: ["Data", "Imóveis", "CHI", "Causa dominante", "% Clima", "GFS/ICON 24h", "CAPE / Solo", "Modelo (A/At)", "Vento (A/At)"],
+      restoreTxt: (caidi, p90) => `Média/imóvel (CAIDI): <b>${fmt(caidi, 1, "pt")}h</b><br>10% piores chamados: <b>>${fmt(p90, 0, "pt")}h</b>`,
+      rankNoteCore5: "<b>Ação direta nas 5 áreas centrais de Santo André (≥75% SA):</b> De <b>61% a 75%</b> das horas-cliente perdidas vêm de vento e árvores. <b>Utinga (20,0 h/ano)</b>, <b>Vitória (18,3 h/ano)</b> e <b>Santo André / Centro (15,6 h/ano, 100% SA)</b> lideram — com CAIDI médio de <b>2,2h–3,9h</b> por cliente afetado e 10% dos chamados individuais passando de <b>20h</b>.",
+      rankNoteAll10: "<b>Visão ampliada (todas as 10 áreas que atendem Santo André):</b> <b>Rio Grande / Paranapiacaba (32,6 h/ano)</b> lidera o ranking, mas atenção à fronteira: apenas <b>29,5% dos registros (33,3% das horas-cliente)</b> pertencem a Santo André. Em seguida vêm <b>Utinga (20,0 h/ano)</b>, <b>Vitória (18,3 h/ano)</b>, <b>Silvestre (17,6 h/ano, 36% SA)</b> e <b>Meninos (15,8 h/ano, 64% CHI SA)</b>.",
+      techSummary: "Ver auditoria técnica completa v0.2 (todos os 6 modelos, ICs 95%, Top-10 pareado, 7 ISEs e 22 dias elevados)",
+      techCaveat: "<b>Notas metodológicas e auditoria v0.2:</b> (1) <b>ERA5 verdadeiro (<code>&amp;models=era5</code>):</b> corrige a quebra de umidade do solo do modelo <code>ecmwf_ifs</code> em 12/11/2024; médias anuais estáveis (<code>0,427–0,455</code> em 2017–2026) e ablação confirmou que solo ERA5 não agrega ganho sobre índice de chuva prévia (API 14d). (2) <b>Defasagem causal estrita (<code>&le; D &minus; L &minus; 1</code>):</b> chuva acumulada/API usa apenas dias completos até <code>D&minus;2</code> (24h) ou <code>D&minus;3</code> (48h) — zero vazamento de chuva noturna de <code>D&minus;1</code>; inferência ao vivo usa <code>past_days=18</code> do GFS até ontem (como o ERA5 tem atraso de ~5 dias). (3) <b>ANEEL 2025 e higiene:</b> <code>2025.parquet</code> duplicava 2,00× linhas idênticas (66.492 → 33.246 com <code>SELECT DISTINCT *</code>); 2017 não tem Enel SP; <code>IBGE 3547809</code> exclui Santo André/PB (<code>2513851</code>) e mega-conjunto <code>3549</code>; <code>08/01/2024</code> (dia MED) fica fora do treino pois <code>previous-runs-api</code> inicia em <code>20/01/2024</code>. (4) <b>Métricas e amostras:</b> 2026 termina em <code>31/10/2026</code> (304 dias, sem nov–dez, <code>n=1</code> MED → IC bootstrap bloqueado para <code>n&lt;5</code>); em 2025, 5 dos 8 dias MED são do episódio de 09–13/12 (duração atribuída ao dia de início). Contagens de consumidores são <i>interrupções a imóveis</i> (mesmo imóvel pode cair mais de uma vez no dia).",
+      tbl1Title: "1. Benchmarks completos fora da amostra (todos os 6 modelos · IC 95% bloco 7d · Top-10/ano pareado)",
+      tbl1Hdr: ["Teste / Alvo", "Modelo", "PR-AUC (IC 95%)", "ΔPR vs Vento (IC 95%)", "ROC", "Brier (BSS)", "Alerta Alto Fixo (TP/FN · FA)", "Top-10/ano Pareado (TP/FN · FA)"],
+      tblIseTitle: "2. Auditoria programática de TODAS as 7 Situações de Emergência (ISE) Enel SP em 2026 (Jan–Out)",
+      tblIseHdr: ["Código ISE", "Janela", "CHI IBGE SA", "Pico Core5 (Data · CHI)", "≥15k?", "SEV 24h (A/At)", "SEV 48h (A)", "Vento 24h (A)"],
+      tblGeoTitle: "3. Sensibilidade geográfica e de limiar no teste inédito 2026 (24h)",
+      tblGeoHdr: ["Lente / Alvo", "Dias +", "Modelo", "PR-AUC", "ΔPR vs Vento (IC 95%)", "Alerta Alto (TP/FN · FA)", "Top-10/ano (TP/FN)"],
+      tbl2Title: "4. Post-mortem de todos os 22 dias elevados em 2026 (≥15.000 CHI nas 5 áreas centrais)",
+      tbl2Hdr: ["Data", "Interrupções", "CHI (Core5 / IBGE)", "Causa dominante", "% Clima", "GFS/ICON 24h", "CAPE / API 14d", "SEV (24A/24At/48A)", "Vento (24A/24At)"],
       footerL: "Apache-2.0 · ANEEL Dados Abertos (2018–2026) · Open-Meteo (GFS, ICON, ERA5) · Enel SP",
-      footerR: "Tokens4Humanity #1 · Santo André, SP (IBGE 3547809)"
+      footerR: "Tokens4Humanity #1 · Santo André, SP (IBGE 3547809) · v0.2"
     },
     en: {
-      brand: "Santo André · Enel SP · Power Outage Early Warning",
-      heroTitle: "Can we warn Santo André 24h–48h before major Enel power outages?",
-      heroLead: "Yes for major windstorms — using 100% real ANEEL outage records (2018–2026) and free public weather forecasts (R$ 0 in new sensors). Cannot catch sunny-day grid faults or tiny local microbursts.",
+      brand: "Santo André · Enel SP · Power Outage Early Warning (v0.2)",
+      heroTitle: "Can we warn Santo André 24h–48h before major Enel outages?",
+      heroLead: "For major windstorms, yes — using 100% real ANEEL records (2018–2026) and free public forecasts (R$ 0 in sensors). On 2 years of archived forecasts, multi-feature models are not yet statistically proven better than a simple wind rule — and weather cannot catch dry-day faults or tiny local microbursts.",
       liveTitle: "Santo André Live Status & 48h Risk",
-      liveMetaLive: (t) => `Live browser inference (GFS + ICON · updated ${t})`,
-      liveMetaSnap: (t) => `Saved forecast (GFS + ICON · issued ${t} BRT · refreshes live online)`,
+      liveMetaLive: (t) => `Live browser inference (GFS + ICON + 14d API · updated ${t})`,
+      liveMetaSnap: (t) => `Saved forecast (GFS + ICON + 14d API · issued ${t} BRT · refreshes live online)`,
       liveMetaOffline: "Open online to fetch live 48h forecast (Open-Meteo GFS + ICON)",
       riskWords: { low: "Low Risk", watch: "Watch", high: "High Alert" },
       liveFallbackD1: { lbl: "Tomorrow (+24h)", val: "—", sub: "Live forecast unavailable offline" },
       liveFallbackD2: { lbl: "Day After (+48h)", val: "—", sub: "Live forecast unavailable offline" },
-      enelBox: (snap) => ({
-        lbl: "Enel SP · Santo André (latest snapshot)",
-        val: `${snap.customers_without_power.toLocaleString("en-US")} out`,
-        sub: `${String(snap.pct_without_power).replace(",", ".")}% of ${snap.active_customers.toLocaleString("en-US")} homes · ${snap.updated_brt}`
-      }),
-      liveDaySub: (d) => `Forecast gust ${fmt(d.ensGust || 0, 0, "en")} km/h · Rain ${fmt(d.rainSum || 0, 0, "en")} mm · 7d rain: ${fmt(d.rain7 || 0, 0, "en")} mm`,
+      enelBox: (snap) => {
+        if (!snap || snap.status !== "ok" || typeof snap.customers_without_power !== "number") {
+          return { lbl: "Enel SP · Santo André", val: "Unavailable", sub: "Public Enel snapshot unavailable in this build" };
+        }
+        return {
+          lbl: "Enel SP · Santo André (latest snapshot)",
+          val: `${snap.customers_without_power.toLocaleString("en-US")} out`,
+          sub: `${String(snap.pct_without_power).replace(",", ".")}% of ${snap.active_customers.toLocaleString("en-US")} customers · ${snap.updated_brt}`
+        };
+      },
+      liveDaySub: (d) => `Forecast gust ${fmt(d.ensGust || 0, 0, "en")} km/h · Rain ${fmt(d.rainSum || 0, 0, "en")} mm · 14d rain index: ${fmt(d.api14 ?? d.rain7 ?? 0, 0, "en")} mm`,
       proofCards: (s) => {
         const fc25 = s.forward_chain_2024_to_2025;
         const e26 = s.experiments.elev_24h.test_2026;
+        const e48 = s.experiments.elev_48h.test_2026;
+        const ise = s.ise_2026_audit;
+        const dyn = extractDynamicEvents(s);
         const nElev = s.panel_counts.test_2026_elev_core5_days;
         const nNonWx = s.panel_counts.test_2026_elev_non_weather;
         const sevHi26 = e26.MODEL_SEVERITY.operating_tiers.high_alert_10yr;
-        const sev25_24 = fc25.med_24h.MODEL_SEVERITY.operating_tiers.high_alert_10yr;
-        const wnd25_24 = fc25.med_24h.BASE_WIND.operating_tiers.high_alert_10yr;
-        const sev25_48 = fc25.med_48h.MODEL_SEVERITY.operating_tiers.high_alert_10yr;
-        const wnd25_48 = fc25.med_48h.BASE_WIND.operating_tiers.high_alert_10yr;
+        const lrTop10_24 = e26.MODEL_LOGREG.matched_budget_tiers.top_10_per_year;
+        const lrTop10_48 = e48.MODEL_LOGREG.matched_budget_tiers.top_10_per_year;
+        const wndTop10_24 = e26.BASE_WIND.matched_budget_tiers.top_10_per_year;
+        const sev25 = fc25.med_24h.MODEL_SEVERITY;
+        const wnd25 = fc25.med_24h.BASE_WIND;
+        const onlySevEv = dyn.caught24.find(e => !e.wind_baseline_24h_high);
+        const onlySevHintEn = onlySevEv ? ` (e.g., ${fmtDateShort(onlySevEv.date, "en")})` : "";
+        const caughtList = dyn.caught24.map(e => `<b>${fmtDateShort(e.date, "en")}</b> (${fmtNumK(e.core5_chi, "en")} CHI)`).join(" and ");
+        const medTxt = dyn.medEv
+          ? `the sole MED storm (<b>${fmtDateShort(dyn.medEv.date, "en")}</b>, ${fmtNumK(dyn.medEv.core5_chi, "en")} CHI) fired <b>48h High Alert</b> and <b>24h Watch</b>`
+          : "";
+        const topNonWxTxt = dyn.topNonWx
+          ? `e.g., <b>${fmtDateShort(dyn.topNonWx.date, "en")}, 2026</b> (${fmtNumK(dyn.topNonWx.core5_chi, "en")} CHI, ${fmtNumK(dyn.topNonWx.core5_customer_interruptions, "en")} customer-interruptions, ${fmt(dyn.topNonWx.weather_chi_share_pct, 0, "en")}% weather — upstream transmission trip)`
+          : "";
+        const convTxt = dyn.missedConv
+          ? `e.g., <b>${fmtDateShort(dyn.missedConv.date, "en")}, 2026</b> (CAPE ${Math.round(dyn.missedConv.gfs_24h_cape)}, GFS gust only ${fmt(dyn.missedConv.gfs_24h_gust_kmh, 0, "en")} km/h)`
+          : "2–5 km convective cells below 13–25 km global NWP grids";
         return [
           {
             cls: "primary", pillCls: "solid",
             pill: "100% real data · 24h–48h lead",
-            title: "1. Catches major storms with far fewer false alarms",
-            num: `${sevHi26.tp_days}/4`,
-            numLbl: "official 2026 ANEEL emergencies hitting Santo André caught 24h early (vs. 1/4 wind-only)",
+            title: "1. Spots major windstorms — with modest, unproved edge over wind-only",
+            num: `${ise.sev_24h_high_caught_of_elev_ise}/${ise.ise_events_hitting_core5_15k}`,
+            numLbl: `official 2026 ANEEL emergencies (≥15k CHI in SA) caught at 24h High Alert (vs. ${ise.wind_24h_high_caught_of_elev_ise}/${ise.ise_events_hitting_core5_15k} GFS wind-only; ${ise.sev_24h_watch_caught_of_elev_ise}/${ise.ise_events_hitting_core5_15k} at Watch)`,
             bullets: [
-              { mark: "✓", cls: "chk", html: `<b>Unseen 2026 (Jan–Oct):</b> caught <b>Jan 19 (26k homes)</b>, <b>Sep 1 (19k)</b>, and <b>Sep 11 (51k)</b> at High Alert with just <b>${fmt(sevHi26.false_alarms_per_year, 0, "en")} false alarms/yr</b> (missed Jan 8)` },
-              { mark: "✓", cls: "chk", html: `<b>Unseen full-year 2025 (365 days):</b> High Alert 24h had only <b>${fmt(sev25_24.false_alarms_per_year, 0, "en")} false alarm all year</b> (vs. ${fmt(wnd25_24.false_alarms_per_year, 0, "en")} wind-only); at 48h, half the false alarms (${fmt(sev25_48.false_alarms_per_year, 0, "en")} vs. ${fmt(wnd25_48.false_alarms_per_year, 0, "en")})` },
-              { mark: "✓", cls: "chk", html: `<b>Why it beats a simple wind rule:</b> combines <b>2 weather models (GFS + ICON) + prior wet soil</b> (trees topple 2–5× more easily in saturated ground)` }
+              { mark: "✓", cls: "chk", html: `<b>Unseen 2026 (Jan–Oct):</b> 24h High Alert caught ${caughtList} (${fmt(sevHi26.false_alarms_per_year, 1, "en")} FA/yr); ${medTxt}. At matched Top-10/yr budget, L2 LogReg reached <b>${lrTop10_24.tp_days}/${nElev}</b> (24h) and <b>${lrTop10_48.tp_days}/${nElev}</b> (48h) vs. ${wndTop10_24.tp_days}/${nElev} wind-only` },
+              { mark: "✓", cls: "chk", html: `<b>Unseen full-year 2025 (365d, 8 MED / 4 eps):</b> ROC rose <b>${fmt(wnd25.roc_auc, 2, "en")} → ${fmt(sev25.roc_auc, 2, "en")}</b> and PR-AUC ${fmt(wnd25.pr_auc, 3, "en")} → ${fmt(sev25.pr_auc, 3, "en")}, but at matched <b>Top-10/yr both tied (${sev25.matched_budget_tiers.top_10_per_year.tp_days}/8 days · 2/4 eps)</b> — all 95% ΔPR-AUC CIs span zero` },
+              { mark: "✓", cls: "chk", html: `<b>Practical takeaway (R$ 0 sensors):</b> even a simple GFS ≥ 51 km/h wind rule captures most 24h–48h frontal storm signal; adding ICON + CAPE + prior rain API helps on borderline fronts${onlySevHintEn}` }
             ]
           },
           {
             cls: "limit", pillCls: "amber",
             pill: "Honest limits · No hype",
-            title: "2. What weather forecasts CANNOT catch 24h ahead",
+            title: "2. What 24h weather forecasts CANNOT catch",
             num: `${sevHi26.fn_days}/${nElev}`,
-            numLbl: "elevated outage days in 2026 did not trigger High Alert 24h ahead",
+            numLbl: `elevated 2026 days (≥15k CHI) without a 24h High Alert (${ise.sev_24h_high_caught_of_all_ise}/${ise.total_ise_events_2026_jan_oct} across all ${ise.total_ise_events_2026_jan_oct} ISE events)`,
             bullets: [
-              { mark: "•", cls: "note-mark", html: `<b>Clear-sky failures (${nNonWx} of ${nElev}):</b> e.g., <b>Mar 17, 2026 (238k homes, 0% weather)</b> — non-weather grid/third-party fault` },
-              { mark: "•", cls: "note-mark", html: `<b>Localized microbursts:</b> 2–5 km summer downbursts (e.g., Jan 27, 2026) fall below 25 km global weather grids and need 1–3h Doppler radar` },
-              { mark: "•", cls: "note-mark", html: `<b>Real-world value (R$ 0 sensors):</b> gives Defesa Civil, hospitals, and tree crews 24–48h to stage for major fronts — does not replace Enel grid maintenance` }
+              { mark: "•", cls: "note-mark", html: `<b>Clear-sky failures (${nNonWx} of ${nElev}):</b> ${topNonWxTxt} — 0% recall for any weather model` },
+              { mark: "•", cls: "note-mark", html: `<b>Localized microbursts:</b> 2–5 km summer downbursts (${convTxt}) fall below 13–25 km global weather grids and require 1–3h Doppler radar nowcasting` },
+              { mark: "•", cls: "note-mark", html: `<b>Real-world value:</b> helps Defesa Civil, hospitals, and pruning crews stage before major cold fronts — does not replace Enel SP grid maintenance` }
             ]
           }
         ];
       },
       rankTitle: "Where power fails most in Santo André (real ANEEL data 2018–2026)",
-      rankSub: "Actual average unplanned hours without power per home/year (2024–2025, including critical storm days Enel excludes from regulatory KPIs).",
+      rankSub: "Actual average unplanned hours without power per customer/year (2024–2025, including emergency days Enel excludes from regulatory KPIs). Right: customer-weighted mean (CAIDI) vs. worst-10% individual tickets.",
       fltCore5: "5 core areas (≥75% SA)",
       fltAll10: "All 10 areas",
-      tagCore: "Santo André",
-      tagExcl: "100% Santo André",
-      tagBorder: (pct) => `${fmt(pct, 0, "en")}% in SA`,
-      barUnit: "h/yr per home",
+      tagExcl: "100% SA",
+      tagShare: (rowP, chiP) => `${fmt(rowP, 0, "en")}% rows · ${fmt(chiP, 0, "en")}% SA CHI`,
+      barUnit: "h/yr per customer",
       wxShare: (pct) => `${fmt(pct, 0, "en")}% wind/trees`,
-      restoreTxt: (med, p90) => `Median fix: <b>${fmt(med, 1, "en")}h</b><br>Worst 10%: <b>>${fmt(p90, 0, "en")}h</b>`,
-      rankNote: "<b>Immediate action for City Hall & Defesa Civil:</b> <b>61%–75%</b> of lost hours in Santo André's 5 core clusters come from wind and trees (with worst-10% repairs exceeding <b>20 hours</b>). <b>Utinga, Vitória, and Rio Grande (Paranapiacaba)</b> top the list for proactive tree pruning and Enel SP oversight.",
-      techSummary: "View full technical audit (methodology, 2025 vs 2026 benchmarks, all 22 bad days & caveats)",
-      techCaveat: "<b>Full methodological notes & caveats (v0.1):</b> (1) <b>ANEEL 2025 duplication bug:</b> ANEEL's national <code>2025.parquet</code> duplicates every row exactly 2.00× (66,492 raw → 33,245 unique in Santo André), fixed deterministically; 2017 contains 0 Enel SP rows. (2) <b>Geography hygiene:</b> strictly filtered to <code>IBGE 3547809</code> (excluding Santo André/PB <code>2513851</code> and 24-city mega-cluster <code>3549</code>). (3) <b>2026 sample size disclosure:</b> ANEEL 2026 currently ends 2026-10-31 (304 days, missing Nov–Dec storm season), yielding only <b>n=1</b> IEEE 1366 <code>2.5-beta</code> MED day (<code>T_MED = 13.28 min/day</code> locked on 2020–2025). We therefore report both full-year unseen <b>2025 (365 days, 8 MED days / 4 episodes)</b> and all <b>22 elevated days (≥15k CHI)</b> in 2026. (4) <b>Zero leakage:</b> all features use strictly <code>previous-runs-api</code> (GFS + ICON issued 24h/48h prior) and ERA5 soil moisture lagged ≤ D−L. On 2025 forward-chain, Platt probabilities calibrated on 1 year (2024) degraded Brier (0.0212 vs 0.0159) despite improving PR-AUC (0.503 vs 0.455) and slashing false alarms.",
-      tbl1Title: "Out-of-sample benchmarks — unseen 2026 (304d, Jan–Oct) & unseen full-year 2025 (365d)",
-      tbl1Hdr: ["Split / Target", "Model", "PR-AUC", "ROC", "Brier", "High Alert (TP/FN · FA/yr)", "Watch (TP/FN · FA/yr)"],
-      tbl2Title: "Named post-mortem of all 22 elevated disruption days in 2026 (≥15,000 CHI, core5)",
-      tbl2Hdr: ["Date", "Homes", "CHI", "Dominant Cause", "% Wx", "GFS/ICON 24h", "CAPE / Soil", "Model (H/W)", "Wind (H/W)"],
+      restoreTxt: (caidi, p90) => `Avg/customer (CAIDI): <b>${fmt(caidi, 1, "en")}h</b><br>Worst-10% tickets: <b>>${fmt(p90, 0, "en")}h</b>`,
+      rankNoteCore5: "<b>Immediate action across Santo André's 5 core areas (≥75% SA):</b> <b>61%–75%</b> of lost customer-hours come from wind and trees. <b>Utinga (20.0 h/yr)</b>, <b>Vitória (18.3 h/yr)</b>, and <b>Santo André / Centro (15.6 h/yr, 100% SA)</b> lead — with customer-weighted <b>CAIDI of 2.2h–3.9h</b> and worst-10% individual service-drop tickets exceeding <b>20h</b>.",
+      rankNoteAll10: "<b>Extended view (all 10 Enel areas serving Santo André):</b> <b>Rio Grande / Paranapiacaba (32.6 h/yr)</b> ranks highest overall, with a key border caveat: only <b>29.5% of rows (33.3% of customer-hours)</b> are inside Santo André. Next are <b>Utinga (20.0 h/yr)</b>, <b>Vitória (18.3 h/yr)</b>, <b>Silvestre (17.6 h/yr, 36% SA)</b>, and <b>Meninos (15.8 h/yr, 64% SA CHI)</b>.",
+      techSummary: "View full v0.2 technical audit (all 6 models, 95% CIs, matched Top-10/yr, all 7 ISEs & 22 elevated days)",
+      techCaveat: "<b>v0.2 methodological notes & audit log:</b> (1) <b>True ERA5 (<code>&amp;models=era5</code>):</b> eliminates the Nov 12, 2024 <code>ecmwf_ifs</code> Cycle 49r1 soil step break (annual ERA5 soil means steady at <code>0.427–0.455</code> across 2017–2026); ablation confirms true ERA5 soil adds no gain over 14-day rainfall API. (2) <b>Strict completed-day lags (<code>&le; D &minus; L &minus; 1</code>):</b> antecedent rainfall/API uses strictly completed days through <code>D&minus;2</code> (24h) or <code>D&minus;3</code> (48h) — zero intra-day evening-rain leakage; live browser uses operational GFS <code>past_days=18</code> through yesterday (ERA5 lags ~5d). (3) <b>ANEEL hygiene:</b> <code>2025.parquet</code> exact 2.00× full-row duplication fixed via <code>SELECT DISTINCT *</code> (66,492 → 33,246, preserving all 28,816 distinct 2024 multi-feeder rows); 2017 has 0 Enel SP rows; <code>IBGE 3547809</code> excludes Santo André/PB (<code>2513851</code>) and 24-city mega-cluster <code>3549</code>; <code>2024-01-08</code> (MED) precedes the <code>2024-01-20</code> Previous Runs archive start. (4) <b>Sample &amp; accounting disclosures:</b> 2026 ends <code>2026-10-31</code> (304d, missing Nov–Dec peak, <code>n=1</code> MED → bootstrap CIs guarded for <code>n&lt;5</code>); in 2025, 5 of 8 MED days belong to one Dec 9–13 episode (multi-day duration attributed to onset day). Outage counts are <i>customer-interruptions</i>, not unique homes.",
+      tbl1Title: "1. Complete out-of-sample benchmarks (all 6 models · 7d block-bootstrap 95% CIs · matched Top-10/yr)",
+      tbl1Hdr: ["Split / Target", "Model", "PR-AUC (95% CI)", "ΔPR vs Wind (95% CI)", "ROC", "Brier (BSS)", "Frozen High (TP/FN · FA)", "Matched Top-10/yr (TP/FN · FA)"],
+      tblIseTitle: "2. Programmatic audit of ALL 7 official 2026 ANEEL Emergency Situations (ISE 01..07, Jan–Oct)",
+      tblIseHdr: ["ISE Code", "Window", "SA IBGE CHI", "Core5 Peak (Date · CHI)", "≥15k?", "SEV 24h (H/W)", "SEV 48h (H)", "Wind 24h (H)"],
+      tblGeoTitle: "3. Geographic & threshold sensitivity on unseen 2026 (24h lead)",
+      tblGeoHdr: ["Lens / Target", "Pos Days", "Model", "PR-AUC", "ΔPR vs Wind (95% CI)", "Frozen High (TP/FN · FA)", "Matched Top-10/yr (TP/FN)"],
+      tbl2Title: "4. Post-mortem of all 22 elevated 2026 days (≥15,000 CHI in core5)",
+      tbl2Hdr: ["Date", "Cust-Int.", "CHI (Core5 / IBGE)", "Dominant Cause", "% Wx", "GFS/ICON 24h", "CAPE / 14d API", "SEV (24H/24W/48H)", "Wind (24H/24W)"],
       footerL: "Apache-2.0 · ANEEL Open Data (2018–2026) · Open-Meteo (GFS, ICON, ERA5) · Enel SP",
-      footerR: "Tokens4Humanity #1 · Santo André, SP (IBGE 3547809)"
+      footerR: "Tokens4Humanity #1 · Santo André, SP (IBGE 3547809) · v0.2"
     }
   };
 
   function render() {
     const T = COPY[lang];
     const s = B.summary;
+    const loc = lang === "pt" ? "pt-BR" : "en-US";
     document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
     $("btnPt").classList.toggle("active", lang === "pt");
     $("btnEn").classList.toggle("active", lang === "en");
@@ -535,7 +616,7 @@
     $("heroTitle").textContent = T.heroTitle;
     $("heroLead").textContent = T.heroLead;
 
-    // Live 48h Risk Strip (real live fetch online, or real dated snapshot offline — never placeholder!)
+    // Live 48h Risk Strip
     $("liveTitle").textContent = T.liveTitle;
     const fcActive = liveState || B.forecast_snapshot;
     $("liveMeta").textContent = liveState
@@ -555,7 +636,7 @@
       <div class="live-box ${box2.cls}"><div class="lb-lbl">${box2.lbl}</div><div class="lb-val">${box2.val}</div><div class="lb-sub">${box2.sub}</div></div>
       <div class="live-box"><div class="lb-lbl">${enel.lbl}</div><div class="lb-val">${enel.val}</div><div class="lb-sub">${enel.sub}</div></div>`;
 
-    // 2 Simple Proof Cards
+    // 2 Clear Honest Proof Cards
     $("proofGrid").innerHTML = T.proofCards(s).map(c => `
       <div class="opt-card ${c.cls}">
         <span class="pill ${c.pillCls}">${c.pill}</span>
@@ -584,8 +665,8 @@
       const tag = c.is_exclusive_sa
         ? `<span class="rk-tag">${T.tagExcl}</span>`
         : c.is_core5
-          ? `<span class="rk-tag">${T.tagBorder(c.sa_2026_row_share_pct)}</span>`
-          : `<span class="rk-tag border">${T.tagBorder(c.sa_2026_row_share_pct)}</span>`;
+          ? `<span class="rk-tag">${T.tagShare(c.sa_2026_row_share_pct, c.sa_2026_chi_share_pct)}</span>`
+          : `<span class="rk-tag border">${T.tagShare(c.sa_2026_row_share_pct, c.sa_2026_chi_share_pct)}</span>`;
       const nb = lang === "pt" ? c.neighborhoods_pt : c.neighborhoods_en;
       const barCls = c.recent_2024_2025_saidi_hours_per_cust >= 18 ? "high" : "";
       return `<div class="rank-row">
@@ -600,43 +681,95 @@
           </div>
           <div class="track"><div class="fill ${barCls}" style="width:${pctW.toFixed(1)}%"></div></div>
         </div>
-        <div class="rk-right">${T.restoreTxt(c.median_restore_hours, c.p90_restore_hours)}</div>
+        <div class="rk-right">${T.restoreTxt(c.caidi_customer_weighted_hours_2024_2026, c.p90_ticket_restore_hours)}</div>
       </div>`;
     }).join("");
-    $("rankNote").innerHTML = T.rankNote;
+    $("rankNote").innerHTML = showAll10 ? T.rankNoteAll10 : T.rankNoteCore5;
 
     // Collapsed Technical Audit Drawer
     $("techSummary").textContent = T.techSummary;
     const benchRows = [];
     const addBench = (splitLbl, modelLbl, m) => {
       const hi = m.operating_tiers.high_alert_10yr;
-      const wa = m.operating_tiers.watch_alert_25yr;
+      const t10 = m.matched_budget_tiers.top_10_per_year;
+      const ci = m.bootstrap_95ci || {};
+      const bss = (m.brier_skill_vs_wind >= 0 ? "+" : "") + fmt(m.brier_skill_vs_wind, 3, lang);
       benchRows.push(`<tr>
         <td>${splitLbl}</td><td>${modelLbl}</td>
-        <td>${fmt(m.pr_auc, 3, lang)}</td><td>${fmt(m.roc_auc, 3, lang)}</td><td>${fmt(m.brier, 4, lang)}</td>
+        <td>${fmt(m.pr_auc, 3, lang)} ${fmtCI(ci.pr_auc_ci95, 3, lang)}</td>
+        <td>${modelLbl === "BASE_WIND" ? "ref" : fmtCI(ci.delta_pr_auc_vs_wind_ci95, 3, lang)}</td>
+        <td>${fmt(m.roc_auc, 3, lang)}</td>
+        <td>${fmt(m.brier, 4, lang)} (${bss})</td>
         <td>${hi.tp_days}/${hi.fn_days} · ${fmt(hi.false_alarms_per_year, 1, lang)}</td>
-        <td>${wa.tp_days}/${wa.fn_days} · ${fmt(wa.false_alarms_per_year, 1, lang)}</td>
+        <td>${t10.tp_days}/${t10.fn_days} · ${fmt(t10.false_alarms_per_year, 1, lang)}</td>
       </tr>`);
     };
-    addBench("2025 Full (365d, 8 MED) · 24h", "BASE_WIND", s.forward_chain_2024_to_2025.med_24h.BASE_WIND);
-    addBench("2025 Full (365d, 8 MED) · 24h", "MODEL_SEVERITY", s.forward_chain_2024_to_2025.med_24h.MODEL_SEVERITY);
-    addBench("2025 Full (365d, 8 MED) · 48h", "BASE_WIND", s.forward_chain_2024_to_2025.med_48h.BASE_WIND);
-    addBench("2025 Full (365d, 8 MED) · 48h", "MODEL_SEVERITY", s.forward_chain_2024_to_2025.med_48h.MODEL_SEVERITY);
-    for (const [ek, elbl] of [["med_24h", "2026 (304d, 1 MED) · 24h"], ["med_48h", "2026 (304d, 1 MED) · 48h"], ["elev_24h", "2026 (304d, 22 Elev) · 24h"], ["elev_48h", "2026 (304d, 22 Elev) · 48h"]]) {
-      for (const mk of ["BASE_WIND", "MODEL_SEVERITY", "MODEL_LOGREG", "MODEL_HGB"]) {
+    for (const [fk, flbl] of [["med_24h", "2025 (365d, 8 MED) · 24h"], ["med_48h", "2025 (365d, 8 MED) · 48h"]]) {
+      for (const mk of ["BASE_WIND", "MODEL_SEVERITY", "MODEL_SEVERITY_SOIL"]) {
+        addBench(flbl, mk, s.forward_chain_2024_to_2025[fk][mk]);
+      }
+    }
+    const allModels = ["BASE_CLIM", "BASE_WIND", "MODEL_SEVERITY", "MODEL_SEVERITY_SOIL", "MODEL_LOGREG", "MODEL_HGB"];
+    for (const [ek, elbl] of [
+      ["med_24h", "2026 (304d, 1 MED) · 24h"],
+      ["med_48h", "2026 (304d, 1 MED) · 48h"],
+      ["elev_24h", "2026 (304d, 22 Elev ≥15k) · 24h"],
+      ["elev_48h", "2026 (304d, 22 Elev ≥15k) · 48h"],
+      ["elev10k_24h", "2026 (304d, 44 Elev ≥10k) · 24h"]
+    ]) {
+      for (const mk of allModels) {
         addBench(elbl, mk, s.experiments[ek].test_2026[mk]);
+      }
+    }
+
+    const iseRows = ((s.ise_2026_audit && s.ise_2026_audit.events) || []).map(ev => `<tr>
+      <td>${ev.event_code}</td>
+      <td>${ev.start_date}..${ev.end_date.slice(5)}</td>
+      <td>${Math.round(ev.santo_andre_ibge_ise_chi).toLocaleString(loc)}</td>
+      <td>${ev.peak_core5_date} · ${Math.round(ev.peak_core5_chi).toLocaleString(loc)}</td>
+      <td>${ev.hit_elevated_core5_15k ? "YES" : "no"}</td>
+      <td>${ev.sev_24h_high_on_elev_day ? "YES" : "no"} / ${ev.sev_24h_watch_on_elev_day ? "YES" : "no"}</td>
+      <td>${ev.sev_48h_high_on_elev_day ? "YES" : "no"}</td>
+      <td>${ev.wind_24h_high_on_elev_day ? "YES" : "no"}</td>
+    </tr>`).join("");
+
+    const geoRows = [];
+    const gsMed = s.experiments.med_24h.test_2026_geo_sensitivity || {};
+    const gsElev = s.experiments.elev_24h.test_2026_geo_sensitivity || {};
+    for (const [lk, llbl, src] of [
+      ["core5_med", "Core5 MED (T=13.28m)", gsMed],
+      ["excl1_med", "Excl1 12973 MED (T=39.75m)", gsMed],
+      ["all10_med", "All10 MED (T=11.78m)", gsMed],
+      ["ibge26_med", "Exact IBGE 3547809 MED", gsMed],
+      ["core5_elev_15k", "Core5 CHI ≥15k", gsElev],
+      ["core5_elev_10k", "Core5 CHI ≥10k (charter)", gsElev],
+      ["ibge26_elev_15k", "Exact IBGE 3547809 CHI ≥15k", gsElev]
+    ]) {
+      const g = src[lk];
+      if (!g) continue;
+      for (const mk of ["BASE_WIND", "MODEL_SEVERITY"]) {
+        const m = g[mk];
+        const hi = m.operating_tiers.high_alert_10yr;
+        const t10 = m.matched_budget_tiers.top_10_per_year;
+        geoRows.push(`<tr>
+          <td>${llbl}</td><td>${g.n_positive_days}</td><td>${mk}</td>
+          <td>${fmt(m.pr_auc, 3, lang)}</td>
+          <td>${mk === "BASE_WIND" ? "ref" : fmtCI(m.bootstrap_95ci.delta_pr_auc_vs_wind_ci95, 3, lang)}</td>
+          <td>${hi.tp_days}/${hi.fn_days} · ${fmt(hi.false_alarms_per_year, 1, lang)}</td>
+          <td>${t10.tp_days}/${t10.fn_days}</td>
+        </tr>`);
       }
     }
 
     const evRows = (s.elevated_events_2026_postmortem || []).map(ev => `<tr>
       <td>${ev.date}${ev.is_med_core5 ? " ★" : ""}</td>
-      <td>${ev.core5_affected_uc.toLocaleString(lang === "pt" ? "pt-BR" : "en-US")}</td>
-      <td>${Math.round(ev.core5_chi).toLocaleString(lang === "pt" ? "pt-BR" : "en-US")}</td>
+      <td>${ev.core5_customer_interruptions.toLocaleString(loc)}</td>
+      <td>${Math.round(ev.core5_chi).toLocaleString(loc)} / ${Math.round(ev.ibge26_chi).toLocaleString(loc)}</td>
       <td>${ev.dominant_cause}</td>
       <td>${fmt(ev.weather_chi_share_pct, 0, lang)}%</td>
       <td>${fmt(ev.gfs_24h_gust_kmh, 1, lang)} / ${fmt(ev.icon_24h_gust_kmh, 1, lang)}</td>
-      <td>${Math.round(ev.gfs_24h_cape)} / ${fmt(ev.soil_lag1, 2, lang)}</td>
-      <td>${ev.caught_24h_high ? "YES" : "no"} / ${ev.caught_24h_watch ? "YES" : "no"}</td>
+      <td>${Math.round(ev.gfs_24h_cape)} / ${fmt(ev.api_14d_clag1_mm, 1, lang)}</td>
+      <td>${ev.caught_24h_high ? "YES" : "no"} / ${ev.caught_24h_watch ? "YES" : "no"} / ${ev.caught_48h_high ? "YES" : "no"}</td>
       <td>${ev.wind_baseline_24h_high ? "YES" : "no"} / ${ev.wind_baseline_24h_watch ? "YES" : "no"}</td>
     </tr>`).join("");
 
@@ -646,6 +779,16 @@
       <div class="tbl-wrap"><table>
         <thead><tr>${T.tbl1Hdr.map(h => `<th>${h}</th>`).join("")}</tr></thead>
         <tbody>${benchRows.join("")}</tbody>
+      </table></div>
+      <h3>${T.tblIseTitle}</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr>${T.tblIseHdr.map(h => `<th>${h}</th>`).join("")}</tr></thead>
+        <tbody>${iseRows}</tbody>
+      </table></div>
+      <h3>${T.tblGeoTitle}</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr>${T.tblGeoHdr.map(h => `<th>${h}</th>`).join("")}</tr></thead>
+        <tbody>${geoRows.join("")}</tbody>
       </table></div>
       <h3>${T.tbl2Title}</h3>
       <div class="tbl-wrap"><table>

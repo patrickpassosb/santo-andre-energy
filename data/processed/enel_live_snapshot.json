@@ -1,10 +1,10 @@
 {
   "status": "ok",
   "source_url": "https://www.enel.com.br/content/enel-br/pt-saopaulo/megamenu/Informativos/mapa-falta-de-luz.html",
-  "updated_brt": "27/12/2026 18:00:31",
+  "updated_brt": "27/12/2026 18:44:21",
   "ibge_muni": 3547809,
   "municipality": "Santo André",
   "active_customers": 369650,
-  "customers_without_power": 110,
-  "pct_without_power": "0,02"
+  "customers_without_power": 117,
+  "pct_without_power": "0,03"
 }

@@ -1,5 +1,5 @@
 {
-  "fetched_at_utc": "2026-12-27T21:03:45.809180+00:00",
+  "fetched_at_utc": "2026-12-27T21:58:15.900736+00:00",
   "location": {
     "name": "Santo André, SP",
     "lat": -23.6639,
@@ -17,18 +17,33 @@
     "mean_abs_diff_gfs_day1_vs_day0_kmh": 3.69
   },
   "era5_archive": {
+    "model": "era5",
     "start": "2017-01-01",
     "end": "2026-12-22",
-    "days": 3643
+    "days": 3643,
+    "causal_lag_rule": "strictly completed days <= D - L - 1 (shift=2 for 24h lead, shift=3 for 48h lead)",
+    "api_decay": 0.85,
+    "annual_mean_soil_0_7": {
+      "2017": 0.4319,
+      "2018": 0.4541,
+      "2019": 0.4491,
+      "2020": 0.4321,
+      "2021": 0.4547,
+      "2022": 0.4522,
+      "2023": 0.4407,
+      "2024": 0.4268,
+      "2025": 0.4376,
+      "2026": 0.4534
+    }
   },
   "enel_live_snapshot": {
     "status": "ok",
     "source_url": "https://www.enel.com.br/content/enel-br/pt-saopaulo/megamenu/Informativos/mapa-falta-de-luz.html",
-    "updated_brt": "27/12/2026 18:00:31",
+    "updated_brt": "27/12/2026 18:44:21",
     "ibge_muni": 3547809,
     "municipality": "Santo André",
     "active_customers": 369650,
-    "customers_without_power": 110,
-    "pct_without_power": "0,02"
+    "customers_without_power": 117,
+    "pct_without_power": "0,03"
   }
 }

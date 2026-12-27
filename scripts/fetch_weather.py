@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
 """
 Fetch strictly causal meteorological archives for Santo André, SP (-23.6639, -46.5383):
-  1. Open-Meteo Previous Model Runs API (2024-01-20 through 2026-12-27):
+  1. Open-Meteo Previous Model Runs API (2024-01-20 through 2026-12-26):
        - gfs_seamless: wind_gusts_10m, precipitation, cape, temperature_2m at
          lead 1 day (_previous_day1, 24-48h) and lead 2 days (_previous_day2, 48-72h)
        - icon_seamless: wind_gusts_10m, precipitation, temperature_2m at
          lead 1 day (_previous_day1) and lead 2 days (_previous_day2)
-     (We also save day0 for audit/verification of forecast distinctiveness, NEVER used as
-      a 24h or 48h predictor feature.)
-  2. Open-Meteo ERA5 Reanalysis Archive API (2017-01-01 through 2026-12-25):
-       - Observed hourly precipitation, wind_gusts_10m, soil_moisture_0_to_7cm,
-         soil_moisture_7_to_28cm, temperature_2m.
-     Used strictly with lag >= L days (observed BEFORE forecast issuance — zero leakage!)
-     for antecedent soil saturation & prior cumulative rainfall.
-  3. Live Enel SP snapshot for Santo André (IBGE 3547809) for offline web fallback.
-
-Saves deterministic daily Parquet/CSV tables under data/processed/weather_*.parquet
-and metadata to data/processed/weather_manifest.json.
+     (day0 is stored ONLY for forecast-distinctiveness audit, NEVER used as a predictor.)
+  2. Open-Meteo TRUE ERA5 Reanalysis Archive API (&models=era5, 2017-01-01 through 2026-12-22):
+       - Explicitly pins `&models=era5` to avoid Open-Meteo's default `best_match`
+         (ecmwf_ifs Cycle 49r1 soil-parameterization discontinuity on 2024-11-12).
+       - Computes strictly causal COMPLETED-DAY antecedent features lagged by L+1 days
+         (<= D - 2 for 24h lead; <= D - 3 for 48h lead) so a morning forecast issued on
+         D - L never peeks at evening rain on day D - L!
+       - Computes source-consistent Antecedent Precipitation Index (API, decay=0.85/day over
+         14 completed prior days) so live browser inference using Open-Meteo past_days rain
+         matches training feature units and distribution cleanly without cross-model soil shift.
+  3. Live Enel SP snapshot for Santo André (IBGE 3547809).
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ import json
 import re
 import time
 import urllib.request
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -41,7 +41,9 @@ TZ = "America/Sao_Paulo"
 PREV_START = "2024-01-20"
 PREV_END = "2026-12-26"
 ERA5_START = "2017-01-01"
-ERA5_END = "2026-12-22"  # ERA5 lags real time by ~5 days
+ERA5_END = "2026-12-22"  # True ERA5 reanalysis lags real time by ~5 days
+ERA5_MODEL = "era5"      # Pinned explicitly (NEVER omit -> avoids ecmwf_ifs Nov-2024 soil break!)
+API_DECAY = 0.85         # Hydrology Antecedent Precipitation Index daily decay factor
 
 ENEL_SP_URL = "https://www.enel.com.br/content/enel-br/pt-saopaulo/megamenu/Informativos/mapa-falta-de-luz.html"
 
@@ -49,7 +51,7 @@ ENEL_SP_URL = "https://www.enel.com.br/content/enel-br/pt-saopaulo/megamenu/Info
 def fetch_json(url: str, retries: int = 5) -> dict:
     for attempt in range(1, retries + 1):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "santo-andre-energy/0.1 (Tokens4Humanity)"})
+            req = urllib.request.Request(url, headers={"User-Agent": "santo-andre-energy/0.2 (Tokens4Humanity)"})
             with urllib.request.urlopen(req, timeout=60) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except Exception as exc:
@@ -61,7 +63,6 @@ def fetch_json(url: str, retries: int = 5) -> dict:
 
 
 def fetch_previous_runs_chunked(model: str, hourly_vars: list[str], start: str, end: str) -> pd.DataFrame:
-    """Fetch in yearly chunks to stay polite and avoid URL/payload limits."""
     s_yr = int(start[:4])
     e_yr = int(end[:4])
     frames = []
@@ -80,9 +81,8 @@ def fetch_previous_runs_chunked(model: str, hourly_vars: list[str], start: str, 
         df = pd.DataFrame(obj["hourly"])
         df["time"] = pd.to_datetime(df["time"])
         frames.append(df)
-        time.sleep(0.5)
-    out = pd.concat(frames, ignore_index=True).drop_duplicates(subset=["time"]).sort_values("time")
-    return out
+        time.sleep(0.4)
+    return pd.concat(frames, ignore_index=True).drop_duplicates(subset=["time"]).sort_values("time")
 
 
 def fetch_era5_chunked(hourly_vars: list[str], start: str, end: str) -> pd.DataFrame:
@@ -97,16 +97,15 @@ def fetch_era5_chunked(hourly_vars: list[str], start: str, end: str) -> pd.DataF
             f"?latitude={LAT}&longitude={LON}"
             f"&start_date={c_start}&end_date={c_end}"
             f"&hourly={','.join(hourly_vars)}"
-            f"&timezone={TZ}"
+            f"&timezone={TZ}&models={ERA5_MODEL}"
         )
-        print(f"[fetch] era5 {c_start}..{c_end}", flush=True)
+        print(f"[fetch] {ERA5_MODEL} {c_start}..{c_end}", flush=True)
         obj = fetch_json(url)
         df = pd.DataFrame(obj["hourly"])
         df["time"] = pd.to_datetime(df["time"])
         frames.append(df)
-        time.sleep(0.5)
-    out = pd.concat(frames, ignore_index=True).drop_duplicates(subset=["time"]).sort_values("time")
-    return out
+        time.sleep(0.4)
+    return pd.concat(frames, ignore_index=True).drop_duplicates(subset=["time"]).sort_values("time")
 
 
 def aggregate_daily_forecast(df: pd.DataFrame, prefix: str, has_cape: bool) -> pd.DataFrame:
@@ -139,8 +138,19 @@ def aggregate_daily_forecast(df: pd.DataFrame, prefix: str, has_cape: bool) -> p
     d0 = agg_lead("", "day0")
     d1 = agg_lead("_previous_day1", "day1")
     d2 = agg_lead("_previous_day2", "day2")
-    merged = d0.merge(d1, on="date", how="outer").merge(d2, on="date", how="outer")
-    return merged
+    return d0.merge(d1, on="date", how="outer").merge(d2, on="date", how="outer")
+
+
+def compute_api_series(rain: np.ndarray, decay: float = API_DECAY, window: int = 14) -> np.ndarray:
+    """14-day exponentially decayed Antecedent Precipitation Index (mm equivalent)."""
+    weights = np.array([decay ** k for k in range(window)], dtype=float)
+    out = np.full(len(rain), np.nan, dtype=float)
+    for i in range(window - 1, len(rain)):
+        seg = rain[i - window + 1 : i + 1][::-1]
+        if np.any(np.isnan(seg)):
+            continue
+        out[i] = float(np.dot(seg, weights))
+    return out
 
 
 def aggregate_daily_era5(df: pd.DataFrame) -> pd.DataFrame:
@@ -157,15 +167,20 @@ def aggregate_daily_era5(df: pd.DataFrame) -> pd.DataFrame:
         "era5_temp_max": grp["temperature_2m"].max().values,
     }).sort_values("date").reset_index(drop=True)
 
-    # Compute strictly causal lagged antecedent features for lead L=1 (<= D-1) and L=2 (<= D-2)!
-    # Note: rolling(k).sum().shift(L) uses ONLY days [D-L-k+1 .. D-L] — ZERO information from day D!
-    for lag, tag in [(1, "lag1"), (2, "lag2")]:
-        daily[f"era5_soil_0_7_{tag}"] = daily["era5_soil_0_7_mean"].shift(lag)
-        daily[f"era5_soil_7_28_{tag}"] = daily["era5_soil_7_28_mean"].shift(lag)
-        daily[f"era5_rain_3d_{tag}"] = daily["era5_precip_sum"].rolling(3, min_periods=1).sum().shift(lag)
-        daily[f"era5_rain_7d_{tag}"] = daily["era5_precip_sum"].rolling(7, min_periods=1).sum().shift(lag)
-        daily[f"era5_rain_14d_{tag}"] = daily["era5_precip_sum"].rolling(14, min_periods=1).sum().shift(lag)
-        daily[f"era5_gust_prev_{tag}"] = daily["era5_gust_max"].shift(lag)
+    daily["era5_api_14d"] = compute_api_series(daily["era5_precip_sum"].to_numpy(dtype=float))
+
+    # Strictly causal COMPLETED-DAY antecedent features:
+    #   lead=1 (24h forecast issued morning of D-1): completed days strictly <= D - 2 (shift=2 -> _clag1)
+    #   lead=2 (48h forecast issued morning of D-2): completed days strictly <= D - 3 (shift=3 -> _clag2)
+    # Using shift = lead + 1 guarantees ZERO intra-day D-1 evening rain leakage!
+    for lead, shift in [(1, 2), (2, 3)]:
+        tag = f"clag{lead}"
+        daily[f"era5_soil_0_7_{tag}"] = daily["era5_soil_0_7_mean"].shift(shift)
+        daily[f"era5_soil_7_28_{tag}"] = daily["era5_soil_7_28_mean"].shift(shift)
+        daily[f"era5_api_14d_{tag}"] = daily["era5_api_14d"].shift(shift)
+        daily[f"era5_rain_3d_{tag}"] = daily["era5_precip_sum"].rolling(3, min_periods=3).sum().shift(shift)
+        daily[f"era5_rain_7d_{tag}"] = daily["era5_precip_sum"].rolling(7, min_periods=7).sum().shift(shift)
+        daily[f"era5_rain_14d_{tag}"] = daily["era5_precip_sum"].rolling(14, min_periods=14).sum().shift(shift)
     return daily
 
 
@@ -197,59 +212,68 @@ def fetch_enel_live_snapshot() -> dict:
 
 def main() -> int:
     PROC_DIR.mkdir(parents=True, exist_ok=True)
+    # Reuse already-fetched weather_forecasts_daily.parquet if present & complete (1072 days),
+    # while ALWAYS re-fetching true &models=era5 archive to fix C1!
+    fc_out = PROC_DIR / "weather_forecasts_daily.parquet"
+    if fc_out.exists() and len(pd.read_parquet(fc_out)) == 1072:
+        print(f"[reuse] {fc_out.name} already has 1,072 verified GFS+ICON Previous Runs days", flush=True)
+        fc = pd.read_parquet(fc_out)
+    else:
+        gfs_vars = [
+            "wind_gusts_10m", "wind_gusts_10m_previous_day1", "wind_gusts_10m_previous_day2",
+            "precipitation", "precipitation_previous_day1", "precipitation_previous_day2",
+            "temperature_2m", "temperature_2m_previous_day1", "temperature_2m_previous_day2",
+            "cape", "cape_previous_day1", "cape_previous_day2",
+        ]
+        icon_vars = [
+            "wind_gusts_10m", "wind_gusts_10m_previous_day1", "wind_gusts_10m_previous_day2",
+            "precipitation", "precipitation_previous_day1", "precipitation_previous_day2",
+            "temperature_2m", "temperature_2m_previous_day1", "temperature_2m_previous_day2",
+        ]
+        gfs_hourly = fetch_previous_runs_chunked("gfs_seamless", gfs_vars, PREV_START, PREV_END)
+        icon_hourly = fetch_previous_runs_chunked("icon_seamless", icon_vars, PREV_START, PREV_END)
+        gfs_daily = aggregate_daily_forecast(gfs_hourly, "gfs", has_cape=True)
+        icon_daily = aggregate_daily_forecast(icon_hourly, "icon", has_cape=False)
+        fc = gfs_daily.merge(icon_daily, on="date", how="outer").sort_values("date").reset_index(drop=True)
+        for tag in ("day0", "day1", "day2"):
+            fc[f"ens_{tag}_gust_max"] = np.nanmax(
+                np.vstack([fc[f"gfs_{tag}_gust_max"].to_numpy(), fc[f"icon_{tag}_gust_max"].to_numpy()]), axis=0
+            )
+            fc[f"ens_{tag}_gust_mean"] = np.nanmean(
+                np.vstack([fc[f"gfs_{tag}_gust_max"].to_numpy(), fc[f"icon_{tag}_gust_max"].to_numpy()]), axis=0
+            )
+            fc[f"ens_{tag}_gust_spread"] = np.abs(fc[f"gfs_{tag}_gust_max"] - fc[f"icon_{tag}_gust_max"])
+            fc[f"ens_{tag}_precip_max"] = np.nanmax(
+                np.vstack([fc[f"gfs_{tag}_precip_sum"].to_numpy(), fc[f"icon_{tag}_precip_sum"].to_numpy()]), axis=0
+            )
+            fc[f"ens_{tag}_precip_1h_max"] = np.nanmax(
+                np.vstack([fc[f"gfs_{tag}_precip_max1h"].to_numpy(), fc[f"icon_{tag}_precip_max1h"].to_numpy()]), axis=0
+            )
+        fc.to_parquet(fc_out, index=False)
 
-    gfs_vars = [
-        "wind_gusts_10m", "wind_gusts_10m_previous_day1", "wind_gusts_10m_previous_day2",
-        "precipitation", "precipitation_previous_day1", "precipitation_previous_day2",
-        "temperature_2m", "temperature_2m_previous_day1", "temperature_2m_previous_day2",
-        "cape", "cape_previous_day1", "cape_previous_day2",
-    ]
-    icon_vars = [
-        "wind_gusts_10m", "wind_gusts_10m_previous_day1", "wind_gusts_10m_previous_day2",
-        "precipitation", "precipitation_previous_day1", "precipitation_previous_day2",
-        "temperature_2m", "temperature_2m_previous_day1", "temperature_2m_previous_day2",
-    ]
     era5_vars = [
         "wind_gusts_10m", "precipitation", "soil_moisture_0_to_7cm",
         "soil_moisture_7_to_28cm", "temperature_2m",
     ]
-
-    gfs_hourly = fetch_previous_runs_chunked("gfs_seamless", gfs_vars, PREV_START, PREV_END)
-    icon_hourly = fetch_previous_runs_chunked("icon_seamless", icon_vars, PREV_START, PREV_END)
     era5_hourly = fetch_era5_chunked(era5_vars, ERA5_START, ERA5_END)
-
-    gfs_daily = aggregate_daily_forecast(gfs_hourly, "gfs", has_cape=True)
-    icon_daily = aggregate_daily_forecast(icon_hourly, "icon", has_cape=False)
     era5_daily = aggregate_daily_era5(era5_hourly)
-
-    # Combine daily forecasts (2024-01-20..2026-12-26) with strictly lagged ERA5 antecedent features
-    fc = gfs_daily.merge(icon_daily, on="date", how="outer").sort_values("date").reset_index(drop=True)
-    for tag in ("day0", "day1", "day2"):
-        fc[f"ens_{tag}_gust_max"] = np.nanmax(
-            np.vstack([fc[f"gfs_{tag}_gust_max"].to_numpy(), fc[f"icon_{tag}_gust_max"].to_numpy()]), axis=0
-        )
-        fc[f"ens_{tag}_gust_mean"] = np.nanmean(
-            np.vstack([fc[f"gfs_{tag}_gust_max"].to_numpy(), fc[f"icon_{tag}_gust_max"].to_numpy()]), axis=0
-        )
-        fc[f"ens_{tag}_gust_spread"] = np.abs(fc[f"gfs_{tag}_gust_max"] - fc[f"icon_{tag}_gust_max"])
-        fc[f"ens_{tag}_precip_max"] = np.nanmax(
-            np.vstack([fc[f"gfs_{tag}_precip_sum"].to_numpy(), fc[f"icon_{tag}_precip_sum"].to_numpy()]), axis=0
-        )
-        fc[f"ens_{tag}_precip_1h_max"] = np.nanmax(
-            np.vstack([fc[f"gfs_{tag}_precip_max1h"].to_numpy(), fc[f"icon_{tag}_precip_max1h"].to_numpy()]), axis=0
-        )
-
-    fc_out = PROC_DIR / "weather_forecasts_daily.parquet"
     era5_out = PROC_DIR / "weather_era5_daily.parquet"
-    fc.to_parquet(fc_out, index=False)
     era5_daily.to_parquet(era5_out, index=False)
+
+    # Audit continuity across the 2024-11-12 ECMWF IFS Cycle 49r1 boundary!
+    nov = era5_daily[(era5_daily["date"] >= "2024-11-10") & (era5_daily["date"] <= "2024-11-15")][
+        ["date", "era5_soil_0_7_mean", "era5_soil_7_28_mean", "era5_precip_sum"]
+    ]
+    yr_soil = era5_daily.groupby(era5_daily["date"].str.slice(0, 4))["era5_soil_0_7_mean"].mean().round(4).to_dict()
+    print("\n=== TRUE &models=era5 SOIL CONTINUITY AUDIT (NOV 10-15, 2024) ===")
+    print(nov.to_string(index=False))
+    print("Annual mean era5_soil_0_7_mean:", yr_soil)
 
     enel_live = fetch_enel_live_snapshot()
     (PROC_DIR / "enel_live_snapshot.json").write_text(
         json.dumps(enel_live, indent=2, ensure_ascii=False), encoding="utf-8"
     )
 
-    # Verify day1 != day0 (anti-leakage check that archived runs are genuinely distinct forecasts!)
     d_diff = float(np.nanmean(np.abs(fc["gfs_day1_gust_max"] - fc["gfs_day0_gust_max"])))
     manifest = {
         "fetched_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -265,16 +289,19 @@ def main() -> int:
             "mean_abs_diff_gfs_day1_vs_day0_kmh": round(d_diff, 3),
         },
         "era5_archive": {
+            "model": ERA5_MODEL,
             "start": ERA5_START,
             "end": ERA5_END,
             "days": int(len(era5_daily)),
+            "causal_lag_rule": "strictly completed days <= D - L - 1 (shift=2 for 24h lead, shift=3 for 48h lead)",
+            "api_decay": API_DECAY,
+            "annual_mean_soil_0_7": yr_soil,
         },
         "enel_live_snapshot": enel_live,
     }
     (PROC_DIR / "weather_manifest.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"
     )
-    print(json.dumps(manifest, indent=2, ensure_ascii=False))
     return 0
 
 

@@ -89,7 +89,10 @@ TEST_END = "2026-10-31"           # Last complete reporting month in ANEEL 2026.
 # IEEE Std 1366 Beta method multiplier (standard 2.5*beta)
 IEEE_BETA_MULT = 2.5
 
-# Plain-language secondary threshold (pre-registered BEFORE inspecting 2026):
+# Plain-language secondary threshold (Protocol Amendment A2; original charter 10k CHI also evaluated):
 # >= 15,000 Customer-Hours Interrupted (CHI) in a single BRT day across core5 (~321k customers)
-# ≈ equivalent to 5,000 households losing power for 3 hours (SAIDI ≈ 2.8 min/day, ~10x normal day).
+# ≈ equivalent to 5,000 customer-interruptions lasting 3 hours (SAIDI ≈ 2.8 min/day, ~10x normal day).
 PLAIN_CHI_THRESHOLD = 15_000.0
+
+# 14-day exponentially decayed Antecedent Precipitation Index (API) decay constant per day
+API_DECAY = 0.85

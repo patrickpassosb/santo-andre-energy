@@ -1,56 +1,93 @@
 [
   {
     "event_code": "ISE 01 - 01/2026 - SP",
-    "start_ts": "2026-01-07 12:00:00",
-    "end_ts": "2026-01-09 18:00:00",
+    "in_aneel_emerg_csv": true,
+    "in_2026_parquet": true,
+    "start_date": "2026-01-07",
+    "end_date": "2026-01-09",
+    "santo_andre_ibge_chi": 35851.1,
+    "santo_andre_ibge_rows": 77,
+    "core5_ise_chi": 36923.7,
     "chi_limit_enel_sp": 682535.68,
     "chi_total_enel_sp": 769050.61,
-    "contingency_activated": "Sim",
-    "origin": "Evento oriundo de ultrapassagem do CHI Limite"
+    "contingency_activated": "Sim"
   },
   {
     "event_code": "ISE 02 - 01/2026 - SP",
-    "start_ts": "2026-01-12 18:00:00",
-    "end_ts": "2026-01-20 20:00:00",
+    "in_aneel_emerg_csv": true,
+    "in_2026_parquet": true,
+    "start_date": "2026-01-12",
+    "end_date": "2026-01-21",
+    "santo_andre_ibge_chi": 197993.0,
+    "santo_andre_ibge_rows": 296,
+    "core5_ise_chi": 148244.1,
     "chi_limit_enel_sp": 682535.68,
     "chi_total_enel_sp": 2989344.86,
-    "contingency_activated": "Sim",
-    "origin": "Evento oriundo de ultrapassagem do CHI Limite"
+    "contingency_activated": "Sim"
   },
   {
     "event_code": "ISE 03 - 02/2026 - SP",
-    "start_ts": "2026-02-01 04:00:00",
-    "end_ts": "2026-02-04 20:00:00",
+    "in_aneel_emerg_csv": true,
+    "in_2026_parquet": true,
+    "start_date": "2026-02-01",
+    "end_date": "2026-02-04",
+    "santo_andre_ibge_chi": 9854.7,
+    "santo_andre_ibge_rows": 48,
+    "core5_ise_chi": 5143.4,
     "chi_limit_enel_sp": 682535.68,
     "chi_total_enel_sp": 1055165.29,
-    "contingency_activated": "Sim",
-    "origin": "Evento oriundo de ultrapassagem do CHI Limite"
+    "contingency_activated": "Sim"
   },
   {
     "event_code": "ISE 04 - 03/2026 - SP",
-    "start_ts": "2026-03-06 04:00:00",
-    "end_ts": "2026-03-09 23:00:00",
+    "in_aneel_emerg_csv": true,
+    "in_2026_parquet": true,
+    "start_date": "2026-03-06",
+    "end_date": "2026-03-09",
+    "santo_andre_ibge_chi": 24759.5,
+    "santo_andre_ibge_rows": 69,
+    "core5_ise_chi": 20661.0,
     "chi_limit_enel_sp": 682535.68,
     "chi_total_enel_sp": 1143365.97,
-    "contingency_activated": "Sim",
-    "origin": "Evento oriundo de ultrapassagem do CHI Limite"
+    "contingency_activated": "Sim"
   },
   {
     "event_code": "ISE 05 - 08/2026 - SP",
-    "start_ts": "2026-08-30 06:00:00",
-    "end_ts": "2026-09-08 23:00:00",
+    "in_aneel_emerg_csv": true,
+    "in_2026_parquet": true,
+    "start_date": "2026-08-30",
+    "end_date": "2026-09-08",
+    "santo_andre_ibge_chi": 52386.4,
+    "santo_andre_ibge_rows": 135,
+    "core5_ise_chi": 49883.0,
     "chi_limit_enel_sp": 682535.68,
     "chi_total_enel_sp": 2103403.71,
-    "contingency_activated": "Sim",
-    "origin": "Evento oriundo de ultrapassagem do CHI Limite"
+    "contingency_activated": "Sim"
   },
   {
     "event_code": "ISE 06 - 09/2026 - SP",
-    "start_ts": "2026-09-10 03:00:00",
-    "end_ts": "2026-09-15 22:00:00",
+    "in_aneel_emerg_csv": true,
+    "in_2026_parquet": true,
+    "start_date": "2026-09-10",
+    "end_date": "2026-09-15",
+    "santo_andre_ibge_chi": 67437.0,
+    "santo_andre_ibge_rows": 145,
+    "core5_ise_chi": 43636.3,
     "chi_limit_enel_sp": 682535.68,
     "chi_total_enel_sp": 1485736.46,
-    "contingency_activated": "NÃ£o",
-    "origin": "Evento oriundo de ultrapassagem do CHI Limite"
+    "contingency_activated": "Não"
+  },
+  {
+    "event_code": "ISE 07 - 10/2026 - SP",
+    "in_aneel_emerg_csv": false,
+    "in_2026_parquet": true,
+    "start_date": "2026-10-09",
+    "end_date": "2026-10-18",
+    "santo_andre_ibge_chi": 44594.4,
+    "santo_andre_ibge_rows": 95,
+    "core5_ise_chi": 36834.8,
+    "chi_limit_enel_sp": null,
+    "chi_total_enel_sp": null,
+    "contingency_activated": null
   }
 ]
