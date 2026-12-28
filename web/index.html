@@ -42,9 +42,17 @@
   .wrap { max-width: 940px; margin: 0 auto; padding: 20px 20px 48px; }
 
   .topbar {
-    display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; margin-bottom: 14px;
   }
   .brand { font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal); }
+  .topbar-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .gh-link {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700;
+    color: var(--ink); text-decoration: none; background: var(--paper); border: 1px solid var(--line);
+    border-radius: 999px; padding: 5px 11px; white-space: nowrap; transition: border-color 0.12s, background 0.12s;
+  }
+  .gh-link:hover { border-color: var(--teal); background: #f3fbfa; color: var(--teal-dark); }
+  .gh-link svg { width: 13px; height: 13px; flex-shrink: 0; }
   .lang-switch {
     display: inline-flex; flex-shrink: 0; background: var(--paper); border: 1px solid var(--line);
     border-radius: 999px; padding: 2px;
@@ -158,6 +166,24 @@
     font-size: 13px; color: var(--ink); line-height: 1.48;
   }
 
+  /* Open Code & Documentation Strip */
+  .open-box {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+    padding: 15px 18px; margin-bottom: 12px;
+  }
+  .open-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin-bottom: 10px; }
+  .open-title { margin: 0; font-size: 14.5px; font-weight: 800; color: var(--ink); }
+  .open-sub { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .open-links { display: flex; flex-wrap: wrap; gap: 7px; }
+  .open-chip {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700;
+    color: var(--teal-dark); background: var(--teal-bg); border: 1px solid #b7dfd9;
+    border-radius: 8px; padding: 6px 10px; text-decoration: none; white-space: nowrap; transition: background 0.12s, border-color 0.12s;
+  }
+  .open-chip:hover { background: #d6efec; border-color: var(--teal); }
+  .open-chip.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .open-chip.primary:hover { background: #1f2937; border-color: #1f2937; }
+
   /* Collapsed Technical Drawer */
   details.tech-drawer {
     background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px;
@@ -207,9 +233,15 @@
 <div class="wrap">
   <div class="topbar">
     <div class="brand" id="brand"></div>
-    <div class="lang-switch" role="group" aria-label="Idioma / Language">
-      <button class="lang-btn" id="btnPt">PT-BR</button>
-      <button class="lang-btn" id="btnEn">EN</button>
+    <div class="topbar-actions">
+      <a class="gh-link" href="https://github.com/patrickpassosb/santo-andre-energy" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        <span id="ghTopLabel"></span>
+      </a>
+      <div class="lang-switch" role="group" aria-label="Idioma / Language">
+        <button class="lang-btn" id="btnPt">PT-BR</button>
+        <button class="lang-btn" id="btnEn">EN</button>
+      </div>
     </div>
   </div>
 
@@ -242,6 +274,8 @@
     <div id="rankRows"></div>
     <div class="rank-note" id="rankNote"></div>
   </section>
+
+  <section class="open-box" id="openBox"></section>
 
   <details class="tech-drawer">
     <summary id="techSummary"></summary>
@@ -406,6 +440,15 @@
   const COPY = {
     pt: {
       brand: "Santo André · Enel SP · Alerta de Apagões",
+      ghTop: "Código e dados (GitHub) ↗",
+      openTitle: "Código, dados e metodologia 100% públicos (GitHub)",
+      openSub: "Todo o pipeline em Python, limpeza ANEEL, previsões arquivadas e testes são abertos para revisão e reprodução.",
+      openLinks: [
+        { primary: true, label: "Código no GitHub ↗", url: "https://github.com/patrickpassosb/santo-andre-energy" },
+        { label: "Fontes e limpeza (SOURCES) ↗", url: "https://github.com/patrickpassosb/santo-andre-energy/blob/main/docs/SOURCES.md" },
+        { label: "Resultados e modelos ↗", url: "https://github.com/patrickpassosb/santo-andre-energy/blob/main/experiments/registry.md" },
+        { label: "Protocolo metodológico ↗", url: "https://github.com/patrickpassosb/santo-andre-energy/blob/main/RESEARCH_CHARTER.md" }
+      ],
       heroTitle: "Dá para avisar Santo André 24h a 48h antes de um grande apagão?",
       heroLead: "Para grandes tempestades de vento, sim — usando 100% dados reais da ANEEL (2018–2026) e previsões públicas gratuitas. Com 2 anos de histórico, modelos combinados ainda empatam com uma regra simples de vento — e previsão do tempo não pega falhas em dia seco nem pancadas muito locais.",
       liveTitle: "Status e Risco em Santo André (Próximas 48h)",
@@ -519,6 +562,15 @@
     },
     en: {
       brand: "Santo André · Enel SP · Power Outage Monitor",
+      ghTop: "Code & data (GitHub) ↗",
+      openTitle: "100% open code, data & methodology (GitHub)",
+      openSub: "Every Python script, ANEEL cleaning rule, archived forecast panel, and test suite is public for audit and replication.",
+      openLinks: [
+        { primary: true, label: "View code on GitHub ↗", url: "https://github.com/patrickpassosb/santo-andre-energy" },
+        { label: "Data sources & cleaning ↗", url: "https://github.com/patrickpassosb/santo-andre-energy/blob/main/docs/SOURCES.md" },
+        { label: "Models & results ↗", url: "https://github.com/patrickpassosb/santo-andre-energy/blob/main/experiments/registry.md" },
+        { label: "Research charter ↗", url: "https://github.com/patrickpassosb/santo-andre-energy/blob/main/RESEARCH_CHARTER.md" }
+      ],
       heroTitle: "Can we warn Santo André 24h–48h before a major power outage?",
       heroLead: "For major windstorms, yes — using 100% real ANEEL outage archives (2018–2026) and free public weather forecasts. On two years of forecast history, multi-feature models still tie a simple wind rule — and weather cannot catch dry-day grid faults or small local downbursts.",
       liveTitle: "Santo André Live Status & 48h Risk",
@@ -641,6 +693,7 @@
     $("btnEn").classList.toggle("active", lang === "en");
 
     $("brand").textContent = T.brand;
+    $("ghTopLabel").textContent = T.ghTop;
     $("heroTitle").textContent = T.heroTitle;
     $("heroLead").textContent = T.heroLead;
 
@@ -713,6 +766,15 @@
       </div>`;
     }).join("");
     $("rankNote").innerHTML = showAll10 ? T.rankNoteAll10(list) : T.rankNoteCore5(list);
+
+    $("openBox").innerHTML = `
+      <div class="open-head">
+        <div class="open-title">${T.openTitle}</div>
+        <div class="open-sub">${T.openSub}</div>
+      </div>
+      <div class="open-links">
+        ${T.openLinks.map(l => `<a class="open-chip${l.primary ? " primary" : ""}" href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join("")}
+      </div>`;
 
     // Collapsed Technical Audit Drawer
     $("techSummary").textContent = T.techSummary;
