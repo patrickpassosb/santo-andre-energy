@@ -1,29 +1,29 @@
-# Draft Reply for Tokens4Humanity Discussion #1 (Energy) — `v0.2.1`
+# Tokens4Humanity Discussion #1 (Energy) — Plain-English Post
 
 **Target thread:** https://github.com/orgs/Tokens4Humanity/discussions/1
 
 ---
 
-Hi everyone — I built an open, 100%-real-data seed implementation for **Santo André, SP, Brazil (`IBGE 3547809`, Enel SP — 369,650 customers)** following the Discussion #1 protocol (pre-registered IEEE `2.5-beta` threshold, strictly archived `GFS + ICON` pre-event forecasts, unseen `2025` and `2026` test periods, matched alert budgets, and adversarial audit).
+I tested this for **Santo André, SP, Brazil** (`IBGE 3547809`, Enel SP — 369,650 customers) using 9 years of federal outage records (`ANEEL 2018–2026`) and real archived pre-event weather forecasts (`Open-Meteo GFS + ICON`, which start `2024-01-20`).
 
-- **Repo (Apache-2.0):** https://github.com/patrickpassosb/santo-andre-energy
-- **Live viewer (EN / PT-BR):** https://patrickpassosb.github.io/santo-andre-energy/web/?lang=en
-- **Full 6-model tables, 95% CIs & 2026 post-mortem:** [experiments/registry.md](https://github.com/patrickpassosb/santo-andre-energy/blob/main/experiments/registry.md)
+- **Repository (Apache-2.0):** https://github.com/patrickpassosb/santo-andre-energy
+- **Interactive viewer (EN / PT-BR):** https://patrickpassosb.github.io/santo-andre-energy/web/?lang=en
+- **Full tables, 95% confidence intervals & missed-day post-mortem:** [experiments/registry.md](https://github.com/patrickpassosb/santo-andre-energy/blob/main/experiments/registry.md)
 
-### Honest Bottom Line
+### What worked — and what did not
 
-- **Big windstorms can be warned 24–48h early (`ROC-AUC 0.85–0.98` on major `MED` days)** — in unseen `2026` (`Jan–Oct`), 24h High Alert caught **2/5** official ANEEL emergency storms hitting Santo André (`3/5` at 48h High / 24h Watch) vs. **1/5** for a simple wind rule.
-- **Simple wind rules are hard to beat on 2 years × 1 city (Open-Meteo's archived forecast API starts Jan 2024):** Across unseen `2025` (`365d`, `8` MED days / `4` episodes) and `2026` (`304d`, `22` elevated days), **no multi-feature model is yet statistically proven better than a simple `GFS >= 51 km/h` wind baseline** (all multi-feature `ΔPR-AUC` 95% CIs span zero, and matched `Top-10/yr` budgets tied `4/8` in `2025`). True ERA5 soil moisture also added no gain over a 14-day rainfall index.
-- **Hard physical limits of 24h global weather:** Missed `20/22` elevated `2026` days at 24h High Alert — `5` were clear-sky upstream transmission / grid faults (`0%` recall, e.g. `2026-03-17`), and `13–15` were 2–5 km summer microbursts below global weather-grid resolution (needs 1–3h Doppler radar).
+- **Big windstorms can be spotted 24–48 hours ahead, but complex models are not yet clearly better than a simple wind rule.** In unseen full-year **2025** (8 major outage days across 4 storms, trained strictly on 2024), when capped at the same **10 alerts per year**, our multi-feature models and a simple `GFS` wind-only rule **tied exactly**: each caught **4 of 8** major outage days (**2 of 4** storms) with **6 false alarms**. Adding true ERA5 soil moisture gave no gain over 14-day prior rainfall.
+- **In unseen 2026 (Jan–Oct, missing the Nov–Dec peak):** 5 of 7 official ANEEL emergencies caused heavy disruption in Santo André (`>= 15,000` customer-hours in the 5 core areas). At 24h ahead, High Alert caught **2 of 5** (`Sep 1` and `Sep 11`, 4.8 false alarms/yr) vs. **1 of 5** for wind alone; at 48h ahead (or 24h Watch), it caught **3 of 5** (adding `Jan 19`). Logistic regression caught **3 of 22** elevated days at 24h and **4 of 22** at 48h under a 10-alert budget (vs. **1 of 22** for wind alone) — encouraging, but on two years and one city, every confidence interval on the improvement over a simple `GFS >= 51 km/h` rule still crosses zero.
+- **Hard ceiling of 24-hour global weather:** 20 of 22 heavily disrupted days in 2026 did not trigger a 24h High Alert — **5** were dry-day upstream transmission or equipment faults (zero weather recall, e.g. `2026-03-17`), and **13–15** were 2–5 km summer downbursts below global forecast-grid resolution (requiring 1–3h Doppler radar).
 
-### 3 Public Data Traps Caught (Useful for Anyone Working on Brazil / Open-Meteo)
+### Three real-world data traps we caught
 
-1. **ANEEL `2025.parquet` duplicates every row exactly `2.00×`** (`66,492 → 33,246` unique rows via `SELECT DISTINCT *`) — naive counts overstate 2025 Brazil outages by 100%.
-2. **Open-Meteo's archive API defaults to `ecmwf_ifs`**, which has an overnight Cycle 49r1 soil-moisture drop on `2024-11-12` (`0.426 → 0.273`); pinning **`&models=era5`** eliminates it completely.
-3. **Geography & hidden storms:** ANEEL's municipality table mixes `Santo André/SP (3547809)` with `Santo André/PB (2513851)` and a 24-city mega-bucket (`3549`), and its Nov-1 emergency CSV misses `ISE 07` (present in `2026.parquet`). Retaining ANEEL's expurgated emergency days is essential — they represent **`61%`** of Santo André's lost customer-hours.
+1. **ANEEL `2025.parquet` duplicates every row exactly twice** (`66,492 → 33,246` unique rows via `SELECT DISTINCT *`). Naive counts double 2025 outages nationwide.
+2. **Open-Meteo's archive API defaults to `ecmwf_ifs`, not ERA5.** An `ecmwf_ifs` update on `2024-11-12` caused an overnight drop in modeled soil moisture (`0.426 → 0.273`) that artificially starved 2025 alerts in our first draft; pinning **`&models=era5`** eliminates it.
+3. **Hidden storms and boundary traps:** ANEEL's municipality map mixes `Santo André/SP (3547809)` with `Santo André/PB (2513851)` and a 24-city mega-bucket (`3549`), and its Nov-1 emergency CSV omits `ISE 07` (present in `2026.parquet`). Keeping ANEEL's expurgated emergency days is critical — they account for **61%** of Santo André's lost customer-hours.
 
-### Immediately Useful Civic Output
+### What is already useful today
 
-From 9 years of ANEEL data (`2018–2026`), **`80%`** of Santo André's recent lost customer-hours (`4.19M` of `5.25M` customer-hours/yr in the 5 core areas) come from wind and trees — heavily concentrated in **Utinga (`20.0 h/yr`)**, **Vitória (`18.3 h/yr`)**, and **Santo André/Centro (`15.6 h/yr`, 100% SA)** (with customer-weighted `CAIDI 2.2–3.9h`, individual ticket `P90 > 20h`).
+Putting Enel SP's expurgated storm days back into 9 years of ANEEL records (`2018–2026`) gives a clear neighborhood accountability map: **80%** of Santo André's recent lost hours (`4.19M` of `5.25M` customer-hours/yr across the 5 core areas) come from wind and trees — led by **Utinga** (`20.0 h/yr`), **Vitória** (`18.3 h/yr`), and **Santo André/Centro** (`15.6 h/yr`, 100% inside the city), with average outages of **2.2–3.9 h** per affected customer and worst-10% individual tickets exceeding **20 h**.
 
-Happy to scale this across **all 24 Enel SP municipalities** (~10× more storm events to resolve the sample-size bottleneck, or pull historical NOAA GFS/GEFS GRIB2 archives) and plug directly into `Tokens4Humanity/geowatch` if this looks like a useful base.
+The code is reproducible (`uv run pytest` + independent read-only adversarial audit passed with 0 critical/serious/moderate findings). If you open a repository for this question, I am happy to expand the same pipeline across **all 24 Enel SP municipalities** (~10× more storm episodes to test whether multi-feature models genuinely beat wind alone) and align live ingestion with `Tokens4Humanity/geowatch`.
