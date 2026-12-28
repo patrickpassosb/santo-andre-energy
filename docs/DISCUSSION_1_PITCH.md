@@ -19,7 +19,7 @@ Hi everyone — I built and adversarially audited an open, 100%-real-data seed i
 
 ### 2. Honest Out-of-Sample Verdict (`v0.2.1`)
 
-**Headline conclusion:** Major synoptic windstorms **are** predictable 24h–48h early (`ROC-AUC 0.85–0.98` on major `MED` days), **but on 2 years of archived forecasts, multi-feature models are NOT yet statistically proven superior to a simple GFS wind-only threshold (`BASE_WIND`)** — every 7-day block-bootstrap 95% CI on `ΔPR-AUC` spans zero:
+**Headline conclusion:** Major synoptic windstorms **are** predictable 24h–48h early (`ROC-AUC 0.85–0.98` on major `MED` days), **but on 2 years of archived forecasts, multi-feature models are NOT yet statistically proven superior to a simple GFS wind-only threshold (`BASE_WIND`)** — every multi-feature model's 7-day block-bootstrap 95% CI on `ΔPR-AUC` spans zero (while no-weather `BASE_CLIM` is significantly worse than `BASE_WIND` at 48h in `2025`: `[-0.741, -0.012]`):
 
 - **Unseen Full Year `2025` (`365d`, `8` IEEE 1366 MED days / `4` episodes — 5 of 8 in Dec 9–13; trained strictly on `2024`):**
   - **24h:** `MODEL_SEVERITY` (`GFS + ICON + CAPE + 14d API`) lifts `ROC 0.849 → 0.920` and `PR-AUC 0.455 → 0.504` (`ΔPR 95% CI [-0.030, +0.126]`, `BSS = -0.319`), `MODEL_LOGREG` reaches `PR 0.513` (`[-0.055, +0.159]`, the only model with positive `BSS = +0.017`), and `MODEL_HGB` trails (`0.254`). At **matched `Top-10/yr` budgets, `BASE_WIND`, `MODEL_SEVERITY`, `MODEL_SEVERITY_SOIL`, and `MODEL_LOGREG` all tie (`4/8` days · `2/4` episodes · `6.0 FA/yr`)**.

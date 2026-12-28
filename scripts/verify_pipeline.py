@@ -149,7 +149,7 @@ def main() -> int:
     fc25 = summary["forward_chain_2024_to_2025"]["med_24h"]
     e24 = summary["experiments"]["elev_24h"]["test_2026"]
     print(
-        "VERIFY PASS (v0.2): True ERA5 (&models=era5, zero Nov-2024 break), completed-day lags (<=D-L-1), "
+        "VERIFY PASS (v0.2.1): True ERA5 (&models=era5, zero Nov-2024 break), completed-day lags (<=D-L-1), "
         "exact 2025 2.00x dedup, all 7 ISE events audited, matched Top-10/yr tiers, guarded bootstrap CIs, "
         "web screenshots, docs, UTF-8 hygiene, and secret scans passed."
     )

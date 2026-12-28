@@ -45,7 +45,7 @@ All `v0.2.1` experiments enforce:
 | **48h** | `MODEL_LOGREG` (API) | `0.539 [0.036, 0.863]` | `[-0.074, +0.333]` | `0.904` | `0.0165 (+0.023)` | `5/3` · `7.0` · `2/4` | **`4/4` · `6.0` · `2/4`** | `6/2` · `30.0` |
 | **48h** | `MODEL_HGB` (API) | `0.290 [0.031, 0.699]` | `[-0.423, +0.282]` | `0.897` | `0.0203 (-0.203)` | `3/5` · `13.0` · `2/4` | `3/5` · `7.0` · `2/4` | `3/5` · `28.0` |
 
-**Honest takeaway on `2025`:** At matched `Top-10/yr` budgets, `BASE_WIND`, `MODEL_SEVERITY`, `MODEL_SEVERITY_SOIL`, and `MODEL_LOGREG` all tie (`4/8` days, `2/4` episodes, `6.0 FA/yr`) at both 24h and 48h, while `MODEL_HGB` underperforms (`2/8` and `3/8`); every `ΔPR-AUC` 95% CI vs `BASE_WIND` spans zero; `MODEL_LOGREG` is the only model with positive Brier Skill vs Wind (`+0.017` / `+0.023`); and true ERA5 soil adds no improvement over 14-day rainfall `API`.
+**Honest takeaway on `2025`:** At matched `Top-10/yr` budgets, `BASE_WIND`, `MODEL_SEVERITY`, `MODEL_SEVERITY_SOIL`, and `MODEL_LOGREG` all tie (`4/8` days, `2/4` episodes, `6.0 FA/yr`) at both 24h and 48h, while `MODEL_HGB` underperforms (`2/8` and `3/8`); every multi-feature model's `ΔPR-AUC` 95% CI vs `BASE_WIND` spans zero (while no-weather `BASE_CLIM` is significantly worse than `BASE_WIND` at 48h: `[-0.741, -0.012]`); `MODEL_LOGREG` is the only model with positive Brier Skill vs Wind (`+0.017` / `+0.023`); and true ERA5 soil adds no improvement over 14-day rainfall `API`.
 
 ### B. Unseen `2026` Holdout (`Train 2024–2025` → `Test 2026-01-01..2026-10-31`, `304d` — excludes Nov–Dec storm season)
 
