@@ -19,8 +19,8 @@
   "era5_archive": {
     "model": "era5",
     "start": "2017-01-01",
-    "end": "2026-12-22",
-    "days": 3643,
+    "end": "2026-12-21",
+    "days": 3642,
     "causal_lag_rule": "strictly completed days <= D - L - 1 (shift=2 for 24h lead, shift=3 for 48h lead)",
     "api_decay": 0.85,
     "annual_mean_soil_0_7": {

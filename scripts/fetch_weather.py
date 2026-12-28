@@ -13,9 +13,11 @@ Fetch strictly causal meteorological archives for Santo André, SP (-23.6639, -4
        - Computes strictly causal COMPLETED-DAY antecedent features lagged by L+1 days
          (<= D - 2 for 24h lead; <= D - 3 for 48h lead) so a morning forecast issued on
          D - L never peeks at evening rain on day D - L!
-       - Computes source-consistent Antecedent Precipitation Index (API, decay=0.85/day over
-         14 completed prior days) so live browser inference using Open-Meteo past_days rain
-         matches training feature units and distribution cleanly without cross-model soil shift.
+       - Computes an Antecedent Precipitation Index (API, decay=0.85/day over 14 completed
+         prior days) so live browser inference avoids cross-model soil-depth shifts. Note:
+         operational GFS past_days precipitation averages ~0.61x ERA5 precipitation (-0.47 SD,
+         r=0.851 across 2024-2026), which shifts raw_sev by mean -0.0044 and produces 0/304
+         High/Watch tier flips across 2026 at both 24h and 48h leads.
   3. Live Enel SP snapshot for Santo André (IBGE 3547809).
 """
 from __future__ import annotations
@@ -41,7 +43,7 @@ TZ = "America/Sao_Paulo"
 PREV_START = "2024-01-20"
 PREV_END = "2026-12-26"
 ERA5_START = "2017-01-01"
-ERA5_END = "2026-12-22"  # True ERA5 reanalysis lags real time by ~5 days
+ERA5_END = "2026-12-21"  # True ERA5 reanalysis lags real time by ~5-6 days (avoids trailing all-NaN day)
 ERA5_MODEL = "era5"      # Pinned explicitly (NEVER omit -> avoids ecmwf_ifs Nov-2024 soil break!)
 API_DECAY = 0.85         # Hydrology Antecedent Precipitation Index daily decay factor
 
@@ -166,6 +168,8 @@ def aggregate_daily_era5(df: pd.DataFrame) -> pd.DataFrame:
         "era5_soil_7_28_mean": grp["soil_moisture_7_to_28cm"].mean().values,
         "era5_temp_max": grp["temperature_2m"].max().values,
     }).sort_values("date").reset_index(drop=True)
+    # Drop any trailing incomplete ERA5 date where all core meteorological fields are NaN
+    daily = daily.dropna(subset=["era5_precip_sum", "era5_soil_0_7_mean"], how="all").reset_index(drop=True)
 
     daily["era5_api_14d"] = compute_api_series(daily["era5_precip_sum"].to_numpy(dtype=float))
 

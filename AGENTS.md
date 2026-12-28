@@ -1,4 +1,4 @@
-# AGENTS.md — Engineering Invariants for `santo-andre-energy` (v0.2)
+# AGENTS.md — Engineering Invariants for `santo-andre-energy` (v0.2.1)
 
 This repository answers [Tokens4Humanity Discussion #1 (Energy)](https://github.com/orgs/Tokens4Humanity/discussions/1) for **Santo André, SP, Brazil (`IBGE 3547809`, Enel SP)**.
 

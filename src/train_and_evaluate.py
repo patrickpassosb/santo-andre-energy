@@ -660,12 +660,48 @@ def run_forward_chain_2024_to_2025(df: pd.DataFrame, lead: int) -> dict:
     c_df["m"] = pd.to_datetime(c_df["date"]).dt.month
     c_df["y"] = (c_df["core5_saidi_min"] > t_med_2024).astype(int)
     cm = {m: float((c_df[c_df["m"] == m]["y"].sum() + 0.25) / (len(c_df[c_df["m"] == m]) + 12.0)) for m in range(1, 13)}
+    p_tr_clim = tr["month"].map(cm).to_numpy(dtype=float)
     p_te_clim = te["month"].map(cm).to_numpy(dtype=float)
+    cut_clim = mk_cuts(p_tr_clim)
 
     _, oof_sev, _, raw_te_sev, p_te_sev, _, _ = _fit_ridge_severity(X_tr, y_tr_reg, y_tr, X_te, cv_splits)
     cut_sev = mk_cuts(oof_sev)
     _, oof_ss, _, raw_te_ss, p_te_ss, _, _ = _fit_ridge_severity(X_tr_s, y_tr_reg, y_tr, X_te_s, cv_splits)
     cut_ss = mk_cuts(oof_ss)
+
+    # MODEL_LOGREG (same blocked-CV hyperparameter selection as run_lead_experiment)
+    best_alpha_lr, best_lr_ap = 10.0, -1.0
+    for alpha_lr in (100.0, 20.0, 10.0, 2.0, 1.0):
+        oof_lr = np.zeros(len(tr))
+        for i_tr, i_va in cv_splits:
+            if y_tr[i_tr].sum() < 2:
+                continue
+            oof_lr[i_va] = Pipeline([("sc", StandardScaler()), ("clf", LogisticRegression(alpha=alpha_lr, max_iter=500))]).fit(X_tr[i_tr], y_tr[i_tr]).predict_proba(X_tr[i_va])[:, 1]
+        ap = float(average_precision_score(y_tr, oof_lr))
+        if ap > best_lr_ap:
+            best_lr_ap, best_alpha_lr = ap, alpha_lr
+    oof_lr_p = np.zeros(len(tr))
+    for i_tr, i_va in cv_splits:
+        if y_tr[i_tr].sum() < 2:
+            continue
+        oof_lr_p[i_va] = Pipeline([("sc", StandardScaler()), ("clf", LogisticRegression(alpha=best_alpha_lr, max_iter=500))]).fit(X_tr[i_tr], y_tr[i_tr]).predict_proba(X_tr[i_va])[:, 1]
+    p_te_lr = Pipeline([("sc", StandardScaler()), ("clf", LogisticRegression(alpha=best_alpha_lr, max_iter=500))]).fit(X_tr, y_tr).predict_proba(X_te)[:, 1]
+    cut_lr = mk_cuts(oof_lr_p)
+
+    # MODEL_HGB (same shallow gradient boosting spec as run_lead_experiment)
+    oof_hgb_raw = np.zeros(len(tr))
+    for i_tr, i_va in cv_splits:
+        oof_hgb_raw[i_va] = HistGradientBoostingRegressor(
+            max_depth=2, max_iter=60, learning_rate=0.05,
+            min_samples_leaf=25, l2_regularization=10.0, random_state=42,
+        ).fit(X_tr[i_tr], y_tr_reg[i_tr]).predict(X_tr[i_va])
+    platt_hgb = fit_platt_1d(oof_hgb_raw, y_tr)
+    raw_te_hgb = HistGradientBoostingRegressor(
+        max_depth=2, max_iter=60, learning_rate=0.05,
+        min_samples_leaf=25, l2_regularization=10.0, random_state=42,
+    ).fit(X_tr, y_tr_reg).predict(X_te)
+    p_te_hgb = platt_hgb.predict_proba(raw_te_hgb.reshape(-1, 1))[:, 1]
+    cut_hgb = mk_cuts(oof_hgb_raw)
 
     te_dates = te["date"].tolist()
     te_eps = compute_episodes(te_dates, y_te)
@@ -676,9 +712,12 @@ def run_forward_chain_2024_to_2025(df: pd.DataFrame, lead: int) -> dict:
         "n_test_days": len(te),
         "n_med_days_2025": int(y_te.sum()),
         "n_med_episodes_2025": len(te_eps),
+        "BASE_CLIM": evaluate_predictions(te_dates, y_te, p_te_clim, p_te_clim, p_te_wind, p_te_clim, cut_clim, te_eps),
         "BASE_WIND": evaluate_predictions(te_dates, y_te, p_te_wind, w_te, p_te_wind, p_te_clim, cut_wind, te_eps),
         "MODEL_SEVERITY": evaluate_predictions(te_dates, y_te, p_te_sev, raw_te_sev, p_te_wind, p_te_clim, cut_sev, te_eps),
         "MODEL_SEVERITY_SOIL": evaluate_predictions(te_dates, y_te, p_te_ss, raw_te_ss, p_te_wind, p_te_clim, cut_ss, te_eps),
+        "MODEL_LOGREG": evaluate_predictions(te_dates, y_te, p_te_lr, p_te_lr, p_te_wind, p_te_clim, cut_lr, te_eps),
+        "MODEL_HGB": evaluate_predictions(te_dates, y_te, p_te_hgb, raw_te_hgb, p_te_wind, p_te_clim, cut_hgb, te_eps),
     }
 
 
@@ -803,7 +842,7 @@ def main() -> int:
     summary = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "project": "santo-andre-energy",
-        "version": "0.2.0",
+        "version": "0.2.1",
         "region": {
             "name": "Santo André, SP",
             "ibge_code": "3547809",

@@ -1,4 +1,4 @@
-# Research Charter — Santo André Power Outage Early Warning (`Tokens4Humanity #1`, v0.2)
+# Research Charter — Santo André Power Outage Early Warning (`Tokens4Humanity #1`, v0.2.1)
 
 ## 1. Research Question
 

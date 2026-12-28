@@ -405,7 +405,7 @@
 
   const COPY = {
     pt: {
-      brand: "Santo André · Enel SP · Previsão de Apagões (v0.2)",
+      brand: "Santo André · Enel SP · Previsão de Apagões (v0.2.1)",
       heroTitle: "Dá para prever grandes apagões em Santo André 24h a 48h antes?",
       heroLead: "Para grandes frentes de vento, sim — usando 100% dados reais da ANEEL (2018–2026) e previsões públicas (R$ 0 em sensores). Com 2 anos de histórico, modelos combinados ainda não provam vantagem estatística sobre uma regra simples de vento — e clima não prevê falhas em dia seco nem rajadas locais.",
       liveTitle: "Status e Risco em Santo André (Próximas 48h)",
@@ -440,6 +440,8 @@
         const wndTop10_24 = e26.BASE_WIND.matched_budget_tiers.top_10_per_year;
         const sev25 = fc25.med_24h.MODEL_SEVERITY;
         const wnd25 = fc25.med_24h.BASE_WIND;
+        const t10_25 = sev25.matched_budget_tiers.top_10_per_year;
+        const windCut24 = Math.round(s.live_browser_models.day1_24h.wind_baseline_cutoffs_kmh.high_alert_10yr);
         const onlySevEv = dyn.caught24.find(e => !e.wind_baseline_24h_high);
         const onlySevHintPt = onlySevEv ? ` (ex.: ${fmtDateShort(onlySevEv.date, "pt")})` : "";
         const caughtList = dyn.caught24.map(e => `<b>${fmtDateShort(e.date, "pt")}</b> (${fmtNumK(e.core5_chi, "pt")} CHI)`).join(" e ");
@@ -461,8 +463,8 @@
             numLbl: `emergências oficiais ANEEL 2026 (≥15 mil CHI em SA) pegas no Alerta Alto 24h (vs. ${ise.wind_24h_high_caught_of_elev_ise}/${ise.ise_events_hitting_core5_15k} só vento GFS; ${ise.sev_24h_watch_caught_of_elev_ise}/${ise.ise_events_hitting_core5_15k} em Atenção)`,
             bullets: [
               { mark: "✓", cls: "chk", html: `<b>2026 (Jan–Out, fora do treino):</b> 24h Alerta Alto pegou ${caughtList} (${fmt(sevHi26.false_alarms_per_year, 1, "pt")} FA/ano); ${medTxt}. Com orçamento igual (Top-10/ano), Regressão Logística chegou a <b>${lrTop10_24.tp_days}/${nElev}</b> em 24h e <b>${lrTop10_48.tp_days}/${nElev}</b> em 48h (vs. ${wndTop10_24.tp_days}/${nElev} só vento)` },
-              { mark: "✓", cls: "chk", html: `<b>2025 completo (365d, 8 MED / 4 episódios):</b> ROC subiu de <b>${fmt(wnd25.roc_auc, 2, "pt")} → ${fmt(sev25.roc_auc, 2, "pt")}</b> e PR-AUC de ${fmt(wnd25.pr_auc, 3, "pt")} → ${fmt(sev25.pr_auc, 3, "pt")}, mas no orçamento <b>Top-10/ano empataram (${sev25.matched_budget_tiers.top_10_per_year.tp_days}/8 dias · 2/4 episódios)</b> — todos os ICs 95% de ΔPR-AUC cruzam zero` },
-              { mark: "✓", cls: "chk", html: `<b>Conclusão prática (R$ 0):</b> até uma regra simples de vento (GFS ≥ 51 km/h) já captura o grosso do sinal de grandes frentes; somar ICON + CAPE + chuva prévia ajuda em casos limítrofes${onlySevHintPt}` }
+              { mark: "✓", cls: "chk", html: `<b>2025 completo (${fc25.med_24h.n_test_days}d, ${fc25.med_24h.n_med_days_2025} MED / ${fc25.med_24h.n_med_episodes_2025} episódios):</b> ROC subiu de <b>${fmt(wnd25.roc_auc, 2, "pt")} → ${fmt(sev25.roc_auc, 2, "pt")}</b> e PR-AUC de ${fmt(wnd25.pr_auc, 3, "pt")} → ${fmt(sev25.pr_auc, 3, "pt")}, mas no orçamento <b>Top-10/ano empataram (${t10_25.tp_days}/${fc25.med_24h.n_med_days_2025} dias · ${t10_25.episodes_caught_any_day}/${t10_25.episodes_total} episódios)</b> — todos os ICs 95% de ΔPR-AUC cruzam zero` },
+              { mark: "✓", cls: "chk", html: `<b>Conclusão prática (R$ 0):</b> até uma regra simples de vento (GFS ≥ ${windCut24} km/h) já captura o grosso do sinal de grandes frentes; somar ICON + CAPE + chuva prévia ajuda em casos limítrofes${onlySevHintPt}` }
             ]
           },
           {
@@ -470,7 +472,7 @@
             pill: "Limites honestos · Sem milagre",
             title: "2. O que previsão do tempo NÃO consegue avisar 24h antes",
             num: `${sevHi26.fn_days}/${nElev}`,
-            numLbl: `dias elevados em 2026 (≥15 mil CHI) sem Alerta Alto 24h (${ise.sev_24h_high_caught_of_all_ise}/${ise.total_ise_events_2026_jan_oct} em todas as ${ise.total_ise_events_2026_jan_oct} emergências ISE)`,
+            numLbl: `dias elevados em 2026 (≥15 mil CHI) sem Alerta Alto 24h (${ise.sev_24h_high_caught_of_all_ise}/${ise.total_ise_events_2026_jan_oct} pegas de ${ise.total_ise_events_2026_jan_oct} emergências ISE no total)`,
             bullets: [
               { mark: "•", cls: "note-mark", html: `<b>Apagões sem chuva (${nNonWx} de ${nElev}):</b> ${topNonWxTxt} — 0% previsível por meteorologia` },
               { mark: "•", cls: "note-mark", html: `<b>Pancadas muito locais (microexplosões):</b> células de 2–5 km (${convTxt}) ficam abaixo da grade global de 13–25 km e exigem radar Doppler 1–3h antes` },
@@ -487,11 +489,23 @@
       tagShare: (rowP, chiP) => `${fmt(rowP, 0, "pt")}% reg · ${fmt(chiP, 0, "pt")}% CHI SA`,
       barUnit: "h/ano por imóvel",
       wxShare: (pct) => `${fmt(pct, 0, "pt")}% clima/árvores`,
-      restoreTxt: (caidi, p90) => `Média/imóvel (CAIDI): <b>${fmt(caidi, 1, "pt")}h</b><br>10% piores chamados: <b>>${fmt(p90, 0, "pt")}h</b>`,
-      rankNoteCore5: "<b>Ação direta nas 5 áreas centrais de Santo André (≥75% SA):</b> De <b>61% a 75%</b> das horas-cliente perdidas vêm de vento e árvores. <b>Utinga (20,0 h/ano)</b>, <b>Vitória (18,3 h/ano)</b> e <b>Santo André / Centro (15,6 h/ano, 100% SA)</b> lideram — com CAIDI médio de <b>2,2h–3,9h</b> por cliente afetado e 10% dos chamados individuais passando de <b>20h</b>.",
-      rankNoteAll10: "<b>Visão ampliada (todas as 10 áreas que atendem Santo André):</b> <b>Rio Grande / Paranapiacaba (32,6 h/ano)</b> lidera o ranking, mas atenção à fronteira: apenas <b>29,5% dos registros (33,3% das horas-cliente)</b> pertencem a Santo André. Em seguida vêm <b>Utinga (20,0 h/ano)</b>, <b>Vitória (18,3 h/ano)</b>, <b>Silvestre (17,6 h/ano, 36% SA)</b> e <b>Meninos (15,8 h/ano, 64% CHI SA)</b>.",
-      techSummary: "Ver auditoria técnica completa v0.2 (todos os 6 modelos, ICs 95%, Top-10 pareado, 7 ISEs e 22 dias elevados)",
-      techCaveat: "<b>Notas metodológicas e auditoria v0.2:</b> (1) <b>ERA5 verdadeiro (<code>&amp;models=era5</code>):</b> corrige a quebra de umidade do solo do modelo <code>ecmwf_ifs</code> em 12/11/2024; médias anuais estáveis (<code>0,427–0,455</code> em 2017–2026) e ablação confirmou que solo ERA5 não agrega ganho sobre índice de chuva prévia (API 14d). (2) <b>Defasagem causal estrita (<code>&le; D &minus; L &minus; 1</code>):</b> chuva acumulada/API usa apenas dias completos até <code>D&minus;2</code> (24h) ou <code>D&minus;3</code> (48h) — zero vazamento de chuva noturna de <code>D&minus;1</code>; inferência ao vivo usa <code>past_days=18</code> do GFS até ontem (como o ERA5 tem atraso de ~5 dias). (3) <b>ANEEL 2025 e higiene:</b> <code>2025.parquet</code> duplicava 2,00× linhas idênticas (66.492 → 33.246 com <code>SELECT DISTINCT *</code>); 2017 não tem Enel SP; <code>IBGE 3547809</code> exclui Santo André/PB (<code>2513851</code>) e mega-conjunto <code>3549</code>; <code>08/01/2024</code> (dia MED) fica fora do treino pois <code>previous-runs-api</code> inicia em <code>20/01/2024</code>. (4) <b>Métricas e amostras:</b> 2026 termina em <code>31/10/2026</code> (304 dias, sem nov–dez, <code>n=1</code> MED → IC bootstrap bloqueado para <code>n&lt;5</code>); em 2025, 5 dos 8 dias MED são do episódio de 09–13/12 (duração atribuída ao dia de início). Contagens de consumidores são <i>interrupções a imóveis</i> (mesmo imóvel pode cair mais de uma vez no dia).",
+      restoreTxt: (caidi, p90) => `Média/imóvel (CAIDI): <b>${fmt(caidi, 1, "pt")}h</b><br>P90 dos chamados: <b>${fmt(p90, 1, "pt")}h</b>`,
+      rankNoteCore5: (list) => {
+        const minWx = Math.min(...list.map(c => c.weather_tree_chi_share_pct));
+        const maxWx = Math.max(...list.map(c => c.weather_tree_chi_share_pct));
+        const minCa = Math.min(...list.map(c => c.caidi_customer_weighted_hours_2024_2026));
+        const maxCa = Math.max(...list.map(c => c.caidi_customer_weighted_hours_2024_2026));
+        const minP90 = Math.floor(Math.min(...list.map(c => c.p90_ticket_restore_hours)));
+        const top3 = list.slice(0, 3).map(c => `<b>${c.cluster_name} (${fmt(c.recent_2024_2025_saidi_hours_per_cust, 1, "pt")} h/ano${c.is_exclusive_sa ? ", 100% SA" : ""})</b>`).join(", ");
+        return `<b>Ação direta nas 5 áreas centrais de Santo André (≥75% SA):</b> De <b>${fmt(minWx, 0, "pt")}% a ${fmt(maxWx, 0, "pt")}%</b> das horas-cliente perdidas vêm de vento e árvores. Lideram ${top3} — com CAIDI médio de <b>${fmt(minCa, 1, "pt")}h–${fmt(maxCa, 1, "pt")}h</b> por cliente afetado e P90 dos chamados individuais acima de <b>${minP90}h</b>.`;
+      },
+      rankNoteAll10: (list) => {
+        const byId = Object.fromEntries(list.map(c => [c.cluster_id, c]));
+        const rg = byId[12968], ut = byId[12987], vt = byId[13000], si = byId[12976], me = byId[12936];
+        return `<b>Visão ampliada (todas as 10 áreas que atendem Santo André):</b> <b>${rg.cluster_name} / Paranapiacaba (${fmt(rg.recent_2024_2025_saidi_hours_per_cust, 1, "pt")} h/ano)</b> lidera o ranking, mas atenção à fronteira: apenas <b>${fmt(rg.sa_2026_row_share_pct, 1, "pt")}% dos registros (${fmt(rg.sa_2026_chi_share_pct, 1, "pt")}% das horas-cliente)</b> pertencem a Santo André. Em seguida vêm <b>${ut.cluster_name} (${fmt(ut.recent_2024_2025_saidi_hours_per_cust, 1, "pt")} h/ano)</b>, <b>${vt.cluster_name} (${fmt(vt.recent_2024_2025_saidi_hours_per_cust, 1, "pt")} h/ano)</b>, <b>${si.cluster_name} (${fmt(si.recent_2024_2025_saidi_hours_per_cust, 1, "pt")} h/ano, ${fmt(si.sa_2026_chi_share_pct, 0, "pt")}% CHI SA)</b> e <b>${me.cluster_name} (${fmt(me.recent_2024_2025_saidi_hours_per_cust, 1, "pt")} h/ano, ${fmt(me.sa_2026_chi_share_pct, 0, "pt")}% CHI SA)</b>.`;
+      },
+      techSummary: "Ver auditoria técnica completa v0.2.1 (todos os 6 modelos em 2025 e 2026, ICs 95%, Top-10 pareado, 7 ISEs e 22 dias)",
+      techCaveat: "<b>Notas metodológicas e auditoria v0.2.1:</b> (1) <b>ERA5 verdadeiro (<code>&amp;models=era5</code>):</b> corrige a quebra de umidade do solo do modelo <code>ecmwf_ifs</code> em 12/11/2024; médias anuais estáveis (<code>0,427–0,455</code> em 2017–2026) e ablação confirmou que solo ERA5 não agrega ganho sobre índice de chuva prévia (API 14d). (2) <b>Defasagem causal estrita (<code>&le; D &minus; L &minus; 1</code>):</b> chuva acumulada/API usa apenas dias completos até <code>D&minus;2</code> (24h) ou <code>D&minus;3</code> (48h) — zero vazamento de chuva noturna de <code>D&minus;1</code>; inferência ao vivo usa <code>past_days=18</code> do GFS até ontem (viés seco de 0,61× vs. ERA5, testado com <b>0/304</b> trocas de alerta em 2026). (3) <b>ANEEL 2025 e higiene:</b> <code>2025.parquet</code> duplicava 2,00× linhas idênticas (66.492 → 33.246 com <code>SELECT DISTINCT *</code>); 2017 não tem Enel SP; <code>IBGE 3547809</code> exclui Santo André/PB (<code>2513851</code>) e mega-conjunto <code>3549</code>; <code>08/01/2024</code> (dia MED) fica fora do treino pois <code>previous-runs-api</code> inicia em <code>20/01/2024</code>. (4) <b>Métricas e amostras:</b> 2026 termina em <code>31/10/2026</code> (304 dias, sem nov–dez, <code>n=1</code> MED → IC bootstrap bloqueado para <code>n&lt;5</code>); em 2025, 5 dos 8 dias MED são do episódio de 09–13/12 (duração atribuída ao dia de início). Contagens de consumidores são <i>interrupções a imóveis</i> (mesmo imóvel pode cair mais de uma vez no dia).",
       tbl1Title: "1. Benchmarks completos fora da amostra (todos os 6 modelos · IC 95% bloco 7d · Top-10/ano pareado)",
       tbl1Hdr: ["Teste / Alvo", "Modelo", "PR-AUC (IC 95%)", "ΔPR vs Vento (IC 95%)", "ROC", "Brier (BSS)", "Alerta Alto Fixo (TP/FN · FA)", "Top-10/ano Pareado (TP/FN · FA)"],
       tblIseTitle: "2. Auditoria programática de TODAS as 7 Situações de Emergência (ISE) Enel SP em 2026 (Jan–Out)",
@@ -501,10 +515,10 @@
       tbl2Title: "4. Post-mortem de todos os 22 dias elevados em 2026 (≥15.000 CHI nas 5 áreas centrais)",
       tbl2Hdr: ["Data", "Interrupções", "CHI (Core5 / IBGE)", "Causa dominante", "% Clima", "GFS/ICON 24h", "CAPE / API 14d", "SEV (24A/24At/48A)", "Vento (24A/24At)"],
       footerL: "Apache-2.0 · ANEEL Dados Abertos (2018–2026) · Open-Meteo (GFS, ICON, ERA5) · Enel SP",
-      footerR: "Tokens4Humanity #1 · Santo André, SP (IBGE 3547809) · v0.2"
+      footerR: "Tokens4Humanity #1 · Santo André, SP (IBGE 3547809) · v0.2.1"
     },
     en: {
-      brand: "Santo André · Enel SP · Power Outage Early Warning (v0.2)",
+      brand: "Santo André · Enel SP · Power Outage Early Warning (v0.2.1)",
       heroTitle: "Can we warn Santo André 24h–48h before major Enel outages?",
       heroLead: "For major windstorms, yes — using 100% real ANEEL records (2018–2026) and free public forecasts (R$ 0 in sensors). On 2 years of archived forecasts, multi-feature models are not yet statistically proven better than a simple wind rule — and weather cannot catch dry-day faults or tiny local microbursts.",
       liveTitle: "Santo André Live Status & 48h Risk",
@@ -539,6 +553,8 @@
         const wndTop10_24 = e26.BASE_WIND.matched_budget_tiers.top_10_per_year;
         const sev25 = fc25.med_24h.MODEL_SEVERITY;
         const wnd25 = fc25.med_24h.BASE_WIND;
+        const t10_25 = sev25.matched_budget_tiers.top_10_per_year;
+        const windCut24 = Math.round(s.live_browser_models.day1_24h.wind_baseline_cutoffs_kmh.high_alert_10yr);
         const onlySevEv = dyn.caught24.find(e => !e.wind_baseline_24h_high);
         const onlySevHintEn = onlySevEv ? ` (e.g., ${fmtDateShort(onlySevEv.date, "en")})` : "";
         const caughtList = dyn.caught24.map(e => `<b>${fmtDateShort(e.date, "en")}</b> (${fmtNumK(e.core5_chi, "en")} CHI)`).join(" and ");
@@ -560,8 +576,8 @@
             numLbl: `official 2026 ANEEL emergencies (≥15k CHI in SA) caught at 24h High Alert (vs. ${ise.wind_24h_high_caught_of_elev_ise}/${ise.ise_events_hitting_core5_15k} GFS wind-only; ${ise.sev_24h_watch_caught_of_elev_ise}/${ise.ise_events_hitting_core5_15k} at Watch)`,
             bullets: [
               { mark: "✓", cls: "chk", html: `<b>Unseen 2026 (Jan–Oct):</b> 24h High Alert caught ${caughtList} (${fmt(sevHi26.false_alarms_per_year, 1, "en")} FA/yr); ${medTxt}. At matched Top-10/yr budget, L2 LogReg reached <b>${lrTop10_24.tp_days}/${nElev}</b> (24h) and <b>${lrTop10_48.tp_days}/${nElev}</b> (48h) vs. ${wndTop10_24.tp_days}/${nElev} wind-only` },
-              { mark: "✓", cls: "chk", html: `<b>Unseen full-year 2025 (365d, 8 MED / 4 eps):</b> ROC rose <b>${fmt(wnd25.roc_auc, 2, "en")} → ${fmt(sev25.roc_auc, 2, "en")}</b> and PR-AUC ${fmt(wnd25.pr_auc, 3, "en")} → ${fmt(sev25.pr_auc, 3, "en")}, but at matched <b>Top-10/yr both tied (${sev25.matched_budget_tiers.top_10_per_year.tp_days}/8 days · 2/4 eps)</b> — all 95% ΔPR-AUC CIs span zero` },
-              { mark: "✓", cls: "chk", html: `<b>Practical takeaway (R$ 0 sensors):</b> even a simple GFS ≥ 51 km/h wind rule captures most 24h–48h frontal storm signal; adding ICON + CAPE + prior rain API helps on borderline fronts${onlySevHintEn}` }
+              { mark: "✓", cls: "chk", html: `<b>Unseen full-year 2025 (${fc25.med_24h.n_test_days}d, ${fc25.med_24h.n_med_days_2025} MED / ${fc25.med_24h.n_med_episodes_2025} eps):</b> ROC rose <b>${fmt(wnd25.roc_auc, 2, "en")} → ${fmt(sev25.roc_auc, 2, "en")}</b> and PR-AUC ${fmt(wnd25.pr_auc, 3, "en")} → ${fmt(sev25.pr_auc, 3, "en")}, but at matched <b>Top-10/yr both tied (${t10_25.tp_days}/${fc25.med_24h.n_med_days_2025} days · ${t10_25.episodes_caught_any_day}/${t10_25.episodes_total} eps)</b> — all 95% ΔPR-AUC CIs span zero` },
+              { mark: "✓", cls: "chk", html: `<b>Practical takeaway (R$ 0 sensors):</b> even a simple GFS ≥ ${windCut24} km/h wind rule captures most 24h–48h frontal storm signal; adding ICON + CAPE + prior rain API helps on borderline fronts${onlySevHintEn}` }
             ]
           },
           {
@@ -569,7 +585,7 @@
             pill: "Honest limits · No hype",
             title: "2. What 24h weather forecasts CANNOT catch",
             num: `${sevHi26.fn_days}/${nElev}`,
-            numLbl: `elevated 2026 days (≥15k CHI) without a 24h High Alert (${ise.sev_24h_high_caught_of_all_ise}/${ise.total_ise_events_2026_jan_oct} across all ${ise.total_ise_events_2026_jan_oct} ISE events)`,
+            numLbl: `elevated 2026 days (≥15k CHI) without a 24h High Alert (${ise.sev_24h_high_caught_of_all_ise}/${ise.total_ise_events_2026_jan_oct} caught across all ${ise.total_ise_events_2026_jan_oct} ISE events)`,
             bullets: [
               { mark: "•", cls: "note-mark", html: `<b>Clear-sky failures (${nNonWx} of ${nElev}):</b> ${topNonWxTxt} — 0% recall for any weather model` },
               { mark: "•", cls: "note-mark", html: `<b>Localized microbursts:</b> 2–5 km summer downbursts (${convTxt}) fall below 13–25 km global weather grids and require 1–3h Doppler radar nowcasting` },
@@ -586,11 +602,23 @@
       tagShare: (rowP, chiP) => `${fmt(rowP, 0, "en")}% rows · ${fmt(chiP, 0, "en")}% SA CHI`,
       barUnit: "h/yr per customer",
       wxShare: (pct) => `${fmt(pct, 0, "en")}% wind/trees`,
-      restoreTxt: (caidi, p90) => `Avg/customer (CAIDI): <b>${fmt(caidi, 1, "en")}h</b><br>Worst-10% tickets: <b>>${fmt(p90, 0, "en")}h</b>`,
-      rankNoteCore5: "<b>Immediate action across Santo André's 5 core areas (≥75% SA):</b> <b>61%–75%</b> of lost customer-hours come from wind and trees. <b>Utinga (20.0 h/yr)</b>, <b>Vitória (18.3 h/yr)</b>, and <b>Santo André / Centro (15.6 h/yr, 100% SA)</b> lead — with customer-weighted <b>CAIDI of 2.2h–3.9h</b> and worst-10% individual service-drop tickets exceeding <b>20h</b>.",
-      rankNoteAll10: "<b>Extended view (all 10 Enel areas serving Santo André):</b> <b>Rio Grande / Paranapiacaba (32.6 h/yr)</b> ranks highest overall, with a key border caveat: only <b>29.5% of rows (33.3% of customer-hours)</b> are inside Santo André. Next are <b>Utinga (20.0 h/yr)</b>, <b>Vitória (18.3 h/yr)</b>, <b>Silvestre (17.6 h/yr, 36% SA)</b>, and <b>Meninos (15.8 h/yr, 64% SA CHI)</b>.",
-      techSummary: "View full v0.2 technical audit (all 6 models, 95% CIs, matched Top-10/yr, all 7 ISEs & 22 elevated days)",
-      techCaveat: "<b>v0.2 methodological notes & audit log:</b> (1) <b>True ERA5 (<code>&amp;models=era5</code>):</b> eliminates the Nov 12, 2024 <code>ecmwf_ifs</code> Cycle 49r1 soil step break (annual ERA5 soil means steady at <code>0.427–0.455</code> across 2017–2026); ablation confirms true ERA5 soil adds no gain over 14-day rainfall API. (2) <b>Strict completed-day lags (<code>&le; D &minus; L &minus; 1</code>):</b> antecedent rainfall/API uses strictly completed days through <code>D&minus;2</code> (24h) or <code>D&minus;3</code> (48h) — zero intra-day evening-rain leakage; live browser uses operational GFS <code>past_days=18</code> through yesterday (ERA5 lags ~5d). (3) <b>ANEEL hygiene:</b> <code>2025.parquet</code> exact 2.00× full-row duplication fixed via <code>SELECT DISTINCT *</code> (66,492 → 33,246, preserving all 28,816 distinct 2024 multi-feeder rows); 2017 has 0 Enel SP rows; <code>IBGE 3547809</code> excludes Santo André/PB (<code>2513851</code>) and 24-city mega-cluster <code>3549</code>; <code>2024-01-08</code> (MED) precedes the <code>2024-01-20</code> Previous Runs archive start. (4) <b>Sample &amp; accounting disclosures:</b> 2026 ends <code>2026-10-31</code> (304d, missing Nov–Dec peak, <code>n=1</code> MED → bootstrap CIs guarded for <code>n&lt;5</code>); in 2025, 5 of 8 MED days belong to one Dec 9–13 episode (multi-day duration attributed to onset day). Outage counts are <i>customer-interruptions</i>, not unique homes.",
+      restoreTxt: (caidi, p90) => `Avg/customer (CAIDI): <b>${fmt(caidi, 1, "en")}h</b><br>Ticket P90: <b>${fmt(p90, 1, "en")}h</b>`,
+      rankNoteCore5: (list) => {
+        const minWx = Math.min(...list.map(c => c.weather_tree_chi_share_pct));
+        const maxWx = Math.max(...list.map(c => c.weather_tree_chi_share_pct));
+        const minCa = Math.min(...list.map(c => c.caidi_customer_weighted_hours_2024_2026));
+        const maxCa = Math.max(...list.map(c => c.caidi_customer_weighted_hours_2024_2026));
+        const minP90 = Math.floor(Math.min(...list.map(c => c.p90_ticket_restore_hours)));
+        const top3 = list.slice(0, 3).map(c => `<b>${c.cluster_name} (${fmt(c.recent_2024_2025_saidi_hours_per_cust, 1, "en")} h/yr${c.is_exclusive_sa ? ", 100% SA" : ""})</b>`).join(", ");
+        return `<b>Immediate action across Santo André's 5 core areas (≥75% SA):</b> <b>${fmt(minWx, 0, "en")}%–${fmt(maxWx, 0, "en")}%</b> of lost customer-hours come from wind and trees. Top areas: ${top3} — with customer-weighted <b>CAIDI of ${fmt(minCa, 1, "en")}h–${fmt(maxCa, 1, "en")}h</b> and individual service-drop ticket P90 above <b>${minP90}h</b>.`;
+      },
+      rankNoteAll10: (list) => {
+        const byId = Object.fromEntries(list.map(c => [c.cluster_id, c]));
+        const rg = byId[12968], ut = byId[12987], vt = byId[13000], si = byId[12976], me = byId[12936];
+        return `<b>Extended view (all 10 Enel areas serving Santo André):</b> <b>${rg.cluster_name} / Paranapiacaba (${fmt(rg.recent_2024_2025_saidi_hours_per_cust, 1, "en")} h/yr)</b> ranks highest overall, with a key border caveat: only <b>${fmt(rg.sa_2026_row_share_pct, 1, "en")}% of rows (${fmt(rg.sa_2026_chi_share_pct, 1, "en")}% of customer-hours)</b> are inside Santo André. Next are <b>${ut.cluster_name} (${fmt(ut.recent_2024_2025_saidi_hours_per_cust, 1, "en")} h/yr)</b>, <b>${vt.cluster_name} (${fmt(vt.recent_2024_2025_saidi_hours_per_cust, 1, "en")} h/yr)</b>, <b>${si.cluster_name} (${fmt(si.recent_2024_2025_saidi_hours_per_cust, 1, "en")} h/yr, ${fmt(si.sa_2026_chi_share_pct, 0, "en")}% SA CHI)</b>, and <b>${me.cluster_name} (${fmt(me.recent_2024_2025_saidi_hours_per_cust, 1, "en")} h/yr, ${fmt(me.sa_2026_chi_share_pct, 0, "en")}% SA CHI)</b>.`;
+      },
+      techSummary: "View full v0.2.1 technical audit (all 6 models on 2025 & 2026, 95% CIs, matched Top-10/yr, all 7 ISEs & 22 days)",
+      techCaveat: "<b>v0.2.1 methodological notes & audit log:</b> (1) <b>True ERA5 (<code>&amp;models=era5</code>):</b> eliminates the Nov 12, 2024 <code>ecmwf_ifs</code> Cycle 49r1 soil step break (annual ERA5 soil means steady at <code>0.427–0.455</code> across 2017–2026); ablation confirms true ERA5 soil adds no gain over 14-day rainfall API. (2) <b>Strict completed-day lags (<code>&le; D &minus; L &minus; 1</code>):</b> antecedent rainfall/API uses strictly completed days through <code>D&minus;2</code> (24h) or <code>D&minus;3</code> (48h) — zero intra-day evening-rain leakage; live browser uses operational GFS <code>past_days=18</code> through yesterday (0.61× dry bias vs ERA5, verified to cause <b>0/304</b> High/Watch tier flips across 2026). (3) <b>ANEEL hygiene:</b> <code>2025.parquet</code> exact 2.00× full-row duplication fixed via <code>SELECT DISTINCT *</code> (66,492 → 33,246, preserving all 28,816 distinct 2024 multi-feeder rows); 2017 has 0 Enel SP rows; <code>IBGE 3547809</code> excludes Santo André/PB (<code>2513851</code>) and 24-city mega-cluster <code>3549</code>; <code>2024-01-08</code> (MED) precedes the <code>2024-01-20</code> Previous Runs archive start. (4) <b>Sample &amp; accounting disclosures:</b> 2026 ends <code>2026-10-31</code> (304d, missing Nov–Dec peak, <code>n=1</code> MED → bootstrap CIs guarded for <code>n&lt;5</code>); in 2025, 5 of 8 MED days belong to one Dec 9–13 episode (multi-day duration attributed to onset day). Outage counts are <i>customer-interruptions</i>, not unique homes.",
       tbl1Title: "1. Complete out-of-sample benchmarks (all 6 models · 7d block-bootstrap 95% CIs · matched Top-10/yr)",
       tbl1Hdr: ["Split / Target", "Model", "PR-AUC (95% CI)", "ΔPR vs Wind (95% CI)", "ROC", "Brier (BSS)", "Frozen High (TP/FN · FA)", "Matched Top-10/yr (TP/FN · FA)"],
       tblIseTitle: "2. Programmatic audit of ALL 7 official 2026 ANEEL Emergency Situations (ISE 01..07, Jan–Oct)",
@@ -600,7 +628,7 @@
       tbl2Title: "4. Post-mortem of all 22 elevated 2026 days (≥15,000 CHI in core5)",
       tbl2Hdr: ["Date", "Cust-Int.", "CHI (Core5 / IBGE)", "Dominant Cause", "% Wx", "GFS/ICON 24h", "CAPE / 14d API", "SEV (24H/24W/48H)", "Wind (24H/24W)"],
       footerL: "Apache-2.0 · ANEEL Open Data (2018–2026) · Open-Meteo (GFS, ICON, ERA5) · Enel SP",
-      footerR: "Tokens4Humanity #1 · Santo André, SP (IBGE 3547809) · v0.2"
+      footerR: "Tokens4Humanity #1 · Santo André, SP (IBGE 3547809) · v0.2.1"
     }
   };
 
@@ -684,7 +712,7 @@
         <div class="rk-right">${T.restoreTxt(c.caidi_customer_weighted_hours_2024_2026, c.p90_ticket_restore_hours)}</div>
       </div>`;
     }).join("");
-    $("rankNote").innerHTML = showAll10 ? T.rankNoteAll10 : T.rankNoteCore5;
+    $("rankNote").innerHTML = showAll10 ? T.rankNoteAll10(list) : T.rankNoteCore5(list);
 
     // Collapsed Technical Audit Drawer
     $("techSummary").textContent = T.techSummary;
@@ -704,12 +732,12 @@
         <td>${t10.tp_days}/${t10.fn_days} · ${fmt(t10.false_alarms_per_year, 1, lang)}</td>
       </tr>`);
     };
+    const allModels = ["BASE_CLIM", "BASE_WIND", "MODEL_SEVERITY", "MODEL_SEVERITY_SOIL", "MODEL_LOGREG", "MODEL_HGB"];
     for (const [fk, flbl] of [["med_24h", "2025 (365d, 8 MED) · 24h"], ["med_48h", "2025 (365d, 8 MED) · 48h"]]) {
-      for (const mk of ["BASE_WIND", "MODEL_SEVERITY", "MODEL_SEVERITY_SOIL"]) {
+      for (const mk of allModels) {
         addBench(flbl, mk, s.forward_chain_2024_to_2025[fk][mk]);
       }
     }
-    const allModels = ["BASE_CLIM", "BASE_WIND", "MODEL_SEVERITY", "MODEL_SEVERITY_SOIL", "MODEL_LOGREG", "MODEL_HGB"];
     for (const [ek, elbl] of [
       ["med_24h", "2026 (304d, 1 MED) · 24h"],
       ["med_48h", "2026 (304d, 1 MED) · 48h"],

@@ -53,8 +53,8 @@ def main() -> int:
     wx_m = json.loads((ROOT / "data" / "processed" / "weather_manifest.json").read_text(encoding="utf-8"))
     clusters = json.loads((ROOT / "data" / "processed" / "santo_andre_cluster_vulnerability.json").read_text(encoding="utf-8"))
 
-    if summary.get("version") != "0.2.0":
-        fail(f"Expected summary version 0.2.0, got {summary.get('version')}")
+    if summary.get("version") != "0.2.1":
+        fail(f"Expected summary version 0.2.1, got {summary.get('version')}")
 
     if out_m.get("santo_andre_ibge") != "3547809":
         fail("Wrong IBGE code in outage_build_manifest.json")
@@ -89,12 +89,24 @@ def main() -> int:
 
     if "elev10k_24h" not in summary["experiments"]:
         fail("Missing charter sensitivity experiment elev10k_24h")
+    for fc_key in ("med_24h", "med_48h"):
+        for mk in ("BASE_CLIM", "BASE_WIND", "MODEL_SEVERITY", "MODEL_SEVERITY_SOIL", "MODEL_LOGREG", "MODEL_HGB"):
+            if mk not in summary["forward_chain_2024_to_2025"][fc_key]:
+                fail(f"Missing model {mk} in forward_chain_2024_to_2025/{fc_key}")
+            if "matched_budget_tiers" not in summary["forward_chain_2024_to_2025"][fc_key][mk]:
+                fail(f"Missing matched_budget_tiers in forward_chain_2024_to_2025/{fc_key}/{mk}")
+
     for exp_key in ("med_24h", "med_48h", "elev_24h", "elev_48h", "elev10k_24h"):
         for mk in ("BASE_CLIM", "BASE_WIND", "MODEL_SEVERITY", "MODEL_SEVERITY_SOIL", "MODEL_LOGREG", "MODEL_HGB"):
             if mk not in summary["experiments"][exp_key]["test_2026"]:
                 fail(f"Missing model {mk} in {exp_key}")
             if "matched_budget_tiers" not in summary["experiments"][exp_key]["test_2026"][mk]:
                 fail(f"Missing matched_budget_tiers in {exp_key}/{mk}")
+
+    import pandas as pd
+    era5_df = pd.read_parquet(ROOT / "data" / "processed" / "weather_era5_daily.parquet")
+    if era5_df[["era5_precip_sum", "era5_soil_0_7_mean"]].isna().all(axis=1).any():
+        fail("weather_era5_daily.parquet contains an all-NaN date row")
 
     # Verify n<5 bootstrap guard on 2026 MED (n=1)
     if not summary["experiments"]["med_24h"]["test_2026"]["MODEL_SEVERITY"]["bootstrap_95ci"]["insufficient_positives"]:

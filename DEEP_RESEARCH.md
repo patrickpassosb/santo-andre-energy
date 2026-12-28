@@ -1,5 +1,7 @@
 # Deep Research Report: Santo André Power Outage Early Warning (`Tokens4Humanity Discussion #1`)
 
+> **Archival note:** This file preserves the initial pre-build `v0.1` research brief (`2026-12-27`). For the current `v0.2.1` protocol amendments (`A1–A3`, `&models=era5`, completed-day lags `<= D - L - 1`, and all 7 `2026` ISE events), see [`RESEARCH_CHARTER.md`](RESEARCH_CHARTER.md) and [`docs/SOURCES.md`](docs/SOURCES.md).
+
 **Date:** 2026-12-27  
 **Target Question:** https://github.com/orgs/Tokens4Humanity/discussions/1  
 **Target Region:** Santo André, SP, Brazil (`IBGE 3547809`, concessionaire **Enel Distribuição São Paulo**, CNPJ `61695227000193`, **`369,650`** live active consumer units verified `2026-12-27`).

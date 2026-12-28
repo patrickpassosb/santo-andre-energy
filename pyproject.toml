@@ -1,6 +1,6 @@
 [project]
 name = "santo-andre-energy"
-version = "0.1.0"
+version = "0.2.1"
 description = "Reproducible pre-event power outage early warning for Santo André, SP (Enel SP) using public ANEEL and Open-Meteo data — Tokens4Humanity Discussion #1"
 readme = "README.md"
 license = { text = "Apache-2.0" }
